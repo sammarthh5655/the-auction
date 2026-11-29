@@ -1,6 +1,6 @@
 # THE AUCTION
 
-A player-auction party game, IPL style. Every team gets the same purse. Bid for real players one at a time, build your squad, pick a Playing XI, and the site decides **whose team is better** from real stats. There is no match simulation, only a verdict with the reasons.
+A player-auction party game, IPL style. Every team gets the same purse. Bid for real players one at a time, build your squad, pick a Playing XI, and the site decides **whose team is better** from real stats, with the reasons. Then the XIs play a simulated tournament to see who actually lifts the trophy.
 
 Two sport packs: **Cricket** (IPL + T20I) and **Football** (Europe's top leagues since 2012). Pick the sport on the home screen.
 
@@ -17,6 +17,7 @@ Two sport packs: **Cricket** (IPL + T20I) and **Football** (Europe's top leagues
 - **Player database:** 898 players covering every IPL season from 2008 to 2026, plus T20I stars who never played IPL. Real numbers come from Cricsheet ball-by-ball data. Each player has an era-adjusted, percentile-based rating, and the card shows the full breakdown.
 - **Auction:** a dramatic 3D reveal (spotlight, smoke, rotating pedestal, signature pose, floating stats) with an animated 2D fallback. The bid timer resets on every bid, then "going once, going twice", then a hammer-strike **SOLD!** Purse, squad and players remaining are always visible, along with an auction log. Synthesised sound effects, an optional auctioneer voice, and a mute toggle.
 - **Verdict:** a leaderboard, a head-to-head breakdown, and shareable result links.
+- **Tournament:** after the verdict, the XIs play a round robin and a final (two teams: best of three). Cricket simulates T20 innings from batting against bowling strength (super over on a tie); football simulates goals from attack against defence and keeper (extra time and penalties in knockouts). Matches are revealed one by one with a live table. It is seeded by the room, so every device and every share link sees the same season. Code: `src/engine/tournament.js` plus each pack's `simulateMatch`.
 
 ---
 
@@ -192,7 +193,7 @@ The engine, rooms, host settings, bidding and bots know nothing about any sport.
 src/sports/index.js            registry (shown on the home screen)
 src/sports/<sport>/pack.js     data URL, roles, labels, currency, eras, filters, default squad rules,
                                base-price slabs, increment tiers, card/reveal stats, stat tables,
-                               rating breakdown, evaluateLineup, autoPickLineup, poses, character loader
+                               rating breakdown, evaluateLineup, autoPickLineup, simulateMatch, poses, character loader
 scripts/<sport>/               data pipeline -> public/data/<sport>/players.json
 ```
 

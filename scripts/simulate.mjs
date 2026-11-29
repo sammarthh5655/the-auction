@@ -13,6 +13,7 @@ import { deepMerge, formatMoney, values } from '../src/engine/util.js';
 import { purseLeft, squadCounts } from '../src/engine/rules.js';
 import cricketPack from '../src/sports/cricket/pack.js';
 import footballPack from '../src/sports/football/pack.js';
+import { buildSides, runTournament } from '../src/engine/tournament.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sportArg = process.argv.includes('--sport') ? process.argv[process.argv.indexOf('--sport') + 1] : 'cricket';
@@ -65,6 +66,15 @@ async function runGame(cfg, seed) {
   const res = room.results;
   for (const r of res.ranking) for (const i of (r.issues || []).filter(x => /wicketkeeper|goalkeeper|defender|midfielder|forward/i.test(x))) lines.push(`   (bot quality note) ${room.teams[r.teamId].name}: ${i}`);
   for (const r of res.ranking) for (const i of (r.issues || []).filter(x => /overseas|empty/i.test(x))) problems.push(`${room.teams[r.teamId].name} XI: ${i}`);
+  // post-auction tournament: must always produce a champion, and be reproducible from the seed
+  const sides = buildSides(room.teams, room.lineups, players, cricket, room.settings);
+  const tour = runTournament(sides, cricket, room.settings.seed);
+  const again = runTournament(buildSides(room.teams, room.lineups, players, cricket, room.settings), cricket, room.settings.seed);
+  if (!tour.champion || !room.teams[tour.champion]) problems.push('tournament has no champion');
+  if (JSON.stringify(tour) !== JSON.stringify(again)) problems.push('tournament not deterministic');
+  if (tour.final && !tour.final.winner) problems.push('final has no winner');
+  const f = tour.final;
+  lines.push(`   tournament: ${tour.matches.length} matches, final ${room.teams[f.a].name} ${f.scoreA} v ${room.teams[f.b].name} ${f.scoreB} (${f.detail || 'win'}) -> champions ${room.teams[tour.champion].name}`);
   const sold = Object.values(room.log || {}).filter(l => l.kind === 'sold');
   const top = sold.sort((a, b) => b.price - a.price).slice(0, 3).map(l => `${players.byId[l.pid].name} ${formatMoney(l.price, cricket.currency)}`);
   top.push(`| ${sold.length} sold, avg ${(sold.reduce((a, l) => a + (l.bids || 0), 0) / Math.max(1, sold.length)).toFixed(1)} bids/lot`);

@@ -25,8 +25,9 @@ export function useSportData(pack) {
   useEffect(() => {
     if (!pack?.available) return undefined;
     let live = true;
-    loadSportData(pack).then(players => live && setState({ players, error: null }), error => live && setState({ players: null, error }));
+    loadSportData(pack).then(players => live && setState({ players, error: null, sport: pack.id }), error => live && setState({ players: null, error, sport: pack.id }));
     return () => { live = false; };
   }, [pack]);
-  return state;
+  // never hand out the previous sport's players while the new sport's file is loading
+  return state.sport === pack?.id ? state : { players: null, error: null };
 }

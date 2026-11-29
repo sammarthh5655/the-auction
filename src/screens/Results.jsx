@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Button, useToast } from '../components/ui.jsx';
 import { PlayerRow } from '../components/PlayerCard.jsx';
 import PlayerDetail from '../components/PlayerDetail.jsx';
+import Tournament, { useTournament } from '../components/Tournament.jsx';
 import { computeResults } from '../engine/game.js';
 import { asArray, formatMoney, ordinal } from '../engine/util.js';
 import { shareUrl } from '../lib/share.js';
@@ -82,6 +83,7 @@ export function ResultsView({ teams, lineups, settings, pack, players, results, 
         <div className="kicker" style={{ letterSpacing: '0.2em', marginTop: 6 }}>{tie ? 'no team is better' : 'have the best team'} · {top?.total.toFixed(1)} / 100</div>
         <div className="why">{top && explain(top, second, tw, second && teams[second.teamId], pack, players)}</div>
       </div>
+      <Tournament teams={teams} lineups={lineups} settings={settings} pack={pack} players={players} verdictWinner={tie ? null : res.winner} />
       <div className="grid2">
         <div className="panel">
           <h3>Leaderboard</h3>
@@ -126,9 +128,11 @@ export default function Results({ room, isHost, actions, pack, players, mode }) 
   const url = useMemo(() => shareUrl(room), [room]);
   const res = room.results;
   const squads = useMemo(() => Object.fromEntries(Object.values(room.teams).map(t => [t.id, t.squad || {}])), [room.teams]);
+  const tour = useTournament({ teams: room.teams, lineups: room.lineups, settings: room.settings, pack, players });
   const shareText = () => {
     const lines = res.ranking.map((r, i) => `${i + 1}. ${room.teams[r.teamId].name} - ${r.total.toFixed(1)}`);
-    return `🏆 THE AUCTION verdict: ${room.teams[res.winner].name} have the best team!\n${lines.join('\n')}\n${url}`;
+    const champ = tour?.champion && room.teams[tour.champion] ? `\n🏟️ Tournament champions: ${room.teams[tour.champion].name}` : '';
+    return `🏆 THE AUCTION verdict: ${room.teams[res.winner].name} have the best team!\n${lines.join('\n')}${champ}\n${url}`;
   };
   const share = async () => {
     const text = shareText();

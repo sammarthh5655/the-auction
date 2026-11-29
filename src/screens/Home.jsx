@@ -37,7 +37,7 @@ export default function Home({ pack, sportId, onSport, players }) {
         <div className="hero-title">THE AUCTION</div>
         <p className="hero-sub">
           The school-bench auction game, IPL style - now for cricket and football. Bid for real players with a fixed purse, build the best squad, and let
-          real stats decide whose team is better. No luck, no simulations - just the verdict.
+          real stats decide whose team is better. Then play the tournament and see if the best team on paper actually lifts the trophy.
         </p>
       </section>
 
@@ -75,7 +75,7 @@ export default function Home({ pack, sportId, onSport, players }) {
         <div className="feature"><b>{players ? players.length.toLocaleString() : '…'} real players</b>{pack.homeBlurb}</div>
         <div className="feature"><b>Transparent ratings</b>Era-adjusted percentile scores by role. Every card shows exactly how its rating was made.</div>
         <div className="feature"><b>3D player reveals</b>Spotlight, smoke and a spinning pedestal - each player in their signature pose.</div>
-        <div className="feature"><b>The verdict</b>Pick your Playing XI. The site compares batting, bowling, balance and more - and names the winner.</div>
+        <div className="feature"><b>The verdict + tournament</b>Pick your Playing XI. The site compares batting, bowling, balance and more, names the best team, then simulates a league and a final.</div>
       </div>
       <div className="center" style={{ marginTop: 18 }}>
         <Button size="small" variant="ghost" onClick={() => go('/players')}>Browse player database</Button>

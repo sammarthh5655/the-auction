@@ -24,6 +24,7 @@ function parseHash() {
   return { name: 'home' };
 }
 import { go } from './lib/nav.js';
+import { decodeResult } from './lib/share.js';
 
 function MuteButton() {
   const [m, setM] = useState(isMuted());
@@ -58,6 +59,9 @@ export default function App() {
   }, []);
   const pack = getSport(sportId);
   const data = useSportData(pack);
+  // a share link always opens in the sport it was made for
+  const shareSport = route.name === 'share' ? decodeResult(route.data)?.sport : null;
+  useEffect(() => { if (shareSport && shareSport !== sportId && getSport(shareSport)?.id === shareSport) setSportId(shareSport); }, [shareSport, sportId]);
   const chooseSport = id => { setSportId(id); prefs.set('sport', id); };
 
   return (
@@ -83,7 +87,7 @@ export default function App() {
           {route.name === 'players' && data.players && <Database pack={pack} players={data.players} />}
           {route.name === 'creator' && data.players && <Creator key={route.id || 'new'} pack={pack} players={data.players} initialId={route.id} />}
           {route.name === 'how' && <HowTo pack={pack} />}
-          {route.name === 'share' && data.players && <SharedResult data={route.data} pack={pack} players={data.players} />}
+          {route.name === 'share' && data.players && (!shareSport || shareSport === pack.id) && <SharedResult data={route.data} pack={pack} players={data.players} />}
         </Suspense>
       </div>
     </ToastProvider>
