@@ -190,6 +190,10 @@ export default function Lobby({ room, isHost, actions, backend, pack, players, c
                 <Toggle checked={s.secondRound} onChange={v => edit(x => ({ ...x, secondRound: v }))} label="Second round" disabled={ro} />
                 {s.secondRound && <div className="row" style={{ marginTop: 6 }}><span className="hint">Base price cut</span><Stepper value={s.secondRoundDiscount} min={0} max={90} step={10} unit="%" onChange={v => edit(x => ({ ...x, secondRoundDiscount: v }))} disabled={ro} /></div>}
               </Field>
+              <Field label="Votes during the auction" hint="Players vote which category comes up next, and can skip a player once every team passes">
+                <Toggle checked={s.voting?.category !== false} onChange={v => edit(x => ({ ...x, voting: { ...(x.voting || {}), category: v } }))} label="“Who's next?” category vote" disabled={ro} />
+                <div style={{ marginTop: 6 }}><Toggle checked={s.voting?.skip !== false} onChange={v => edit(x => ({ ...x, voting: { ...(x.voting || {}), skip: v } }))} label="Skip a player (all teams agree → unsold)" disabled={ro} /></div>
+              </Field>
             </div>
           )}
 

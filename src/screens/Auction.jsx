@@ -6,6 +6,7 @@ import { Reveal2D, SoldOverlay, TimerRing, UnsoldOverlay } from '../components/A
 import { asArray, formatMoney, values } from '../engine/util.js';
 import { lotBidCheck, purseLeft, purseMinor, remainingRequirements, squadEntries } from '../engine/rules.js';
 import { makeCtx } from '../engine/game.js';
+import { ANY, categoryTally, skipOn, skipState, votingOn } from '../engine/votes.js';
 import { useNow } from '../hooks/useRoom.js';
 import { say, sfx } from '../lib/sound.js';
 import { markSlow, revealMode } from '../three/capability.js';
@@ -60,6 +61,43 @@ function SquadList({ team, pack, players, onPick }) {
         const p = players.byId[e.pid];
         return p && <PlayerRow key={e.pid} player={p} pack={pack} onClick={() => onPick(p)}
           right={<div className="num gold" style={{ fontSize: 15, textAlign: 'right' }}>{formatMoney(e.price, pack.currency)}{e.via !== 'auction' && <div className="hint">{e.via}</div>}</div>} />;
+      })}
+    </div>
+  );
+}
+
+/** "Who's next?" - vote for the category of the next player. */
+function NextVote({ room, pack, players, voters, uid, actions }) {
+  const { tally, left, pick, byTeam } = categoryTally(room, players.byId);
+  const opts = [{ key: ANY, label: 'Any', icon: '🎲' }, ...pack.roles.map(r => ({ key: r.key, label: r.plural || r.label, icon: r.icon, color: r.color }))];
+  const votes = Object.keys(byTeam).length;
+  const pickRole = pack.roles.find(r => r.key === pick);
+  return (
+    <div className="panel tight vote-panel">
+      <div className="row" style={{ alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+        <h3 style={{ margin: 0 }} className="grow">🗳 Who's next?</h3>
+        <span className="hint">{pickRole ? <>Next up: <b style={{ color: pickRole.color }}>{pickRole.plural || pickRole.label}</b> ({tally[pick]} vote{tally[pick] === 1 ? '' : 's'})</> : votes ? 'Next up: the normal order' : 'Vote for the category of the next player'}</span>
+      </div>
+      {voters.length === 0 && <div className="vote-row">{opts.map(o => <span key={o.key} className="vote-chip ro">{o.icon} {o.label}{tally[o.key] ? <b>{tally[o.key]}</b> : null}</span>)}</div>}
+      {voters.map(t => {
+        const mineVote = room.members?.[uid]?.vote?.[t.id] || null;
+        return (
+          <div key={t.id} className="vote-row">
+            {voters.length > 1 && <span className="vote-team" style={{ color: t.color }}>{t.name}</span>}
+            {opts.map(o => {
+              const empty = o.key !== ANY && !(left[o.key] > 0);
+              return (
+                <button key={o.key} className={`vote-chip ${mineVote === o.key ? 'on' : ''}`} style={o.color ? { '--vc': o.color } : undefined} disabled={empty}
+                  title={empty ? `No ${o.label.toLowerCase()} left in this round` : o.key === ANY ? 'No preference - keep the auction order' : `${left[o.key]} left`}
+                  onClick={() => { sfx.click(); actions.voteNext(t.id, mineVote === o.key ? null : o.key); }}>
+                  {o.icon} {o.label}
+                  {o.key !== ANY && <small>{left[o.key] || 0} left</small>}
+                  {tally[o.key] ? <b>{tally[o.key]}</b> : null}
+                </button>
+              );
+            })}
+          </div>
+        );
       })}
     </div>
   );
@@ -140,6 +178,10 @@ export default function Auction({ room, isHost, actions, myTeams, backend, pack,
   const rtmTeam = lot?.status === 'rtm' ? room.teams[lot.rtm.team] : null;
   const myRtm = rtmTeam && myTeams.includes(rtmTeam.id);
   const focusTeam = mine[0];
+  const uid = backend.uid;
+  const voters = mine.filter(t => t.type === 'human' && t.ownerUid === uid);
+  const skip = lot && skipOn(s) ? skipState(room, ctx) : null;
+  const canSkipNow = skip && lot && ['open', 'paused'].includes(lot.status);
 
   return (
     <div className="page wide">
@@ -162,6 +204,7 @@ export default function Auction({ room, isHost, actions, myTeams, backend, pack,
               <span className="tag gold">{lot?.set || 'Auction'}</span>
               {pool.round > 1 && <span className="tag bad">{pool.round === 2 ? 'Round 2' : 'Supplementary'}</span>}
               {lot?.marquee && <span className="tag gold">★ Marquee</span>}
+              {lot?.voted && <span className="tag good">🗳 Picked by vote</span>}
               <span className="spacer" />
               <span className="tag">Lot {lot?.seq || 0}</span>
               <button className="tag" style={{ border: 0, cursor: 'pointer' }} onClick={() => setMode3d(m => (m === '3d' ? '2d' : '3d'))}>{mode3d === '3d' ? '3D' : '2D'} ⇄</button>
@@ -207,6 +250,15 @@ export default function Auction({ room, isHost, actions, myTeams, backend, pack,
                             {lot.leader === t.id ? 'LEADING' : `BID ${formatMoney(nextAmt, pack.currency)}`}
                             <small>{mine.length > 1 ? `${i + 1} · ${t.name}` : !chk.ok ? chk.reason : `Max ${formatMoney(chk.maxBid, pack.currency)}`}</small>
                           </button>
+                          {canSkipNow && skip.voters.includes(t.id) && (() => {
+                            const passed = room.members?.[uid]?.skip?.[t.id] === lot.seq;
+                            return (
+                              <button className={`skip-btn ${passed ? 'on' : ''}`} onClick={() => { sfx.click(); actions.voteSkip(t.id, passed ? null : lot.seq); }}
+                                title={passed ? 'Take your skip back' : 'Not interested. When every team skips, the player goes to the unsold list'}>
+                                {passed ? '✓ Skipped' : '⏭ Skip player'} <small>{skip.skipped.length}/{skip.voters.length}</small>
+                              </button>
+                            );
+                          })()}
                           {mine.length === 1 && can && lot.bid != null && (
                             <div className="jump-row">
                               {[2, 4].map(k => {
@@ -224,6 +276,7 @@ export default function Auction({ room, isHost, actions, myTeams, backend, pack,
               </div>
             )}
           </div>
+          {lot && votingOn(s) && room.pool?.round !== 3 && <NextVote room={room} pack={pack} players={players} voters={voters} uid={uid} actions={actions} />}
           {isHost && (
             <div className="row wrap">
               {lot?.status === 'paused' ? <Button size="small" onClick={() => actions.host.resume()}>▶ Resume</Button> : <Button size="small" onClick={() => actions.host.pause()} disabled={lot?.status !== 'open'}>⏸ Pause</Button>}

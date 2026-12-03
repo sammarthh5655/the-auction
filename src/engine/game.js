@@ -7,6 +7,7 @@
 import { asArray, byId, makeRng, values } from './util.js';
 import { filterPool, orderLots, selectPlayers } from './pool.js';
 import { basePriceFor, bidCheck, incrementFor, isShort, lotBidCheck, purseLeft, purseMinor, remainingRequirements, squadCounts } from './rules.js';
+import { bringForward, categoryTally, votingOn } from './votes.js';
 
 export const TIMING = { introMs: 2600, marqueeIntroMs: 4200, soldPauseMs: 3600, unsoldPauseMs: 2200, graceMs: 350, rtmMs: 9000, draftTurnMs: 30000 };
 
@@ -193,7 +194,18 @@ export function openNextLotUpdates(room, pack, players, now) {
     return endAuctionUpdates(room, pack, players, now, 'All players have been auctioned');
   }
   up['pool/cursor'] = cursor;
-  Object.assign(up, lotFor(lots[cursor], pool.round, (room.lot?.seq || 0) + 1, room, pack, ctx, now));
+  let entry = lots[cursor];
+  // "Who's next?" vote: bring the next player of the most-voted category forward (not in the supplementary round,
+  // which is about filling squads)
+  if (votingOn(s) && pool.round !== 3) {
+    const { pick } = categoryTally(room, ctx.playersById);
+    const r = pick && bringForward(lots, cursor, pick, ctx.playersById);
+    if (r) {
+      if (r.moved) up['pool/lots'] = r.lots;
+      entry = { ...r.lots[cursor], voted: pick };
+    }
+  }
+  Object.assign(up, lotFor(entry, pool.round, (room.lot?.seq || 0) + 1, room, pack, ctx, now));
   return up;
 }
 
@@ -207,7 +219,7 @@ function lotFor(entry, round, seq, room, pack, ctx, now) {
   const eligible = values(room.teams).filter(t => lotBidCheck(t, p, base, ctx, { round })).length;
   return {
     lot: {
-      seq, pid: p.id, set: entry.s, round, base, bid: null, leader: null, bids: 0, marquee,
+      seq, pid: p.id, set: entry.s, voted: entry.voted || null, round, base, bid: null, leader: null, bids: 0, marquee, skipped: null,
       status: eligible ? 'open' : 'unsold', reason: eligible ? null : 'No team can bid',
       openedAt: now, biddingFrom: now + intro, endsAt: now + intro + s.timer * 1000,
       closedAt: eligible ? null : now, processed: false, history: null, rtm: null, pausedLeft: null,

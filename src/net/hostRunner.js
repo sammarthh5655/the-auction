@@ -11,6 +11,7 @@ import {
   TIMING, bidTxn, closeLotTxn, draftState, draftTxn, endAuctionUpdates, finalizeUpdates, finishDraftUpdates, makeCtx,
   openNextLotUpdates, rtmTxn, settleLotUpdates, startGameUpdates,
 } from '../engine/game.js';
+import { skipLotTxn, skipOn, skipState } from '../engine/votes.js';
 
 export const prefix = (code, map) => Object.fromEntries(Object.entries(map).map(([k, v]) => [`rooms/${code}/${k}`, v]));
 
@@ -32,6 +33,12 @@ export function createHostRunner({ backend, code, pack, players, rng = Math.rand
     if (!room.pool) return;
     if (!lot) { await write(openNextLotUpdates(room, pack, players, now)); return; }
     const ctx = makeCtx(room, pack, players);
+    // every human team that could bid has pressed "Skip": the player goes to the unsold list
+    if ((lot.status === 'open' || lot.status === 'paused') && skipOn(room.settings) && skipState(room, ctx).all) {
+      await backend.transaction(`${base}/lot`, skipLotTxn({ seq: lot.seq, now }));
+      plan = null;
+      return;
+    }
     if (lot.status === 'open') {
       if (now >= lot.endsAt + TIMING.graceMs) {
         await backend.transaction(`${base}/lot`, closeLotTxn({ now, room }));
@@ -126,7 +133,9 @@ export const hostActions = ({ backend, code, pack, players }) => {
   const write = map => backend.update(prefix(code, map));
   return {
     async start() {
-      await write({ lot: null, log: null, lineups: null, results: null, rtmTags: null, draft: null, pool: null, candidates: null });
+      const before = await get();
+      const clearVotes = Object.fromEntries(Object.keys(before?.members || {}).flatMap(uid => [[`members/${uid}/vote`, null], [`members/${uid}/skip`, null]]));
+      await write({ lot: null, log: null, lineups: null, results: null, rtmTags: null, draft: null, pool: null, candidates: null, ...clearVotes });
       const room = await get();
       const seats = room.seats || {};
       const solo = room.meta.mode === 'solo';

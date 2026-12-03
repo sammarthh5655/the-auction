@@ -19,6 +19,7 @@ export default function HowTo({ pack }) {
           <i> going once… going twice… SOLD!</i> Nobody bids? <b>UNSOLD</b> - and with second round on, they return later at a discount.
           You can never bid more than you can afford while still keeping enough to fill your minimum squad, and you can't exceed the squad or overseas limits.
           If a team is still short at the end, a supplementary round gives it a chance to fill up.
+          <br /><br /><b>Votes:</b> under the player on the block, tap <b>Who's next?</b> to vote for the category of the next player (for example bowlers or forwards). The most-voted category comes up next, and votes stay until you change them. <b>Skip player</b> passes on the current player: once every team that could still bid has skipped, he goes to the unsold list (and returns in the second round if it is on). The host can switch both off under Auction rules.
         </div>
         <div className="panel">
           <h3>3 · The verdict</h3>

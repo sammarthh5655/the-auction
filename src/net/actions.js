@@ -28,6 +28,14 @@ export function makeActions({ backend, code, pack, players, getRoom }) {
       const ctx = makeCtx(room, pack, players);
       return backend.transaction(`${base}/draft`, draftTxn({ teamId, pid, kind, now: backend.now(), pack, room, ctx }));
     },
+    /** "Who's next?" vote for a team (a role key or 'any'), stored in this player's own member record. */
+    async voteNext(teamId, category) {
+      await backend.update({ [`${base}/members/${backend.uid}/vote/${teamId}`]: category || null });
+    },
+    /** Pass on the player on the block (seq = lot number) or take the pass back (null). */
+    async voteSkip(teamId, seq) {
+      await backend.update({ [`${base}/members/${backend.uid}/skip/${teamId}`]: seq ?? null });
+    },
     async saveLineup(teamId, ids, locked) {
       await backend.update({ [`${base}/lineups/${teamId}`]: { ids, locked: !!locked } });
     },
