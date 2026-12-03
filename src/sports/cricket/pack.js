@@ -205,11 +205,14 @@ const cricket = {
       BAT: [['Batting impact', r.batting, 0.9], ['Fielding', r.fielding, 0.1]],
       WK: [['Batting impact', r.batting, 0.8], ['Keeping', r.keeping, 0.2]],
       BOWL: [['Bowling impact', r.bowling, 0.9], ['Fielding', r.fielding, 0.1]],
-      AR: [['Runs added + saved per match', d.impactPct ?? 50, 0.3], ['Stronger discipline', Math.max(r.batting, r.bowling), 0.5], ['Weaker discipline', Math.min(r.batting, r.bowling), 0.2]],
+      AR: d.arAsBat != null
+        ? [["Rating as a batter (batters' scale)", d.arAsBat, null], ["Rating as a bowler (bowlers' scale)", d.arAsBowl, null],
+          ['Second-skill bonus (max +8)', (d.arBonus || 0) * 12.5, null, `+${d.arBonus || 0}`]]
+        : [['Batting impact', r.batting, 0.5], ['Bowling impact', r.bowling, 0.5]],
     }[p.role];
     const signed = v => (v == null ? '—' : `${v > 0 ? '+' : ''}${v}`);
     return {
-      components: comps.map(([label, value, weight]) => ({ label, value, weight })),
+      components: comps.map(([label, value, weight, display]) => ({ label, value, weight, display })),
       composite: r.composite,
       rolePct: r.rolePct,
       inputs: [
@@ -228,7 +231,10 @@ const cricket = {
       note: 'Impact compares every ball with an average player in the same competition, season and phase (powerplay, middle overs, death), ' +
         'scaled for how high-scoring that match was. A wicket is worth 8 runs in the powerplay, 6.5 in the middle overs and 3.5 at the death. ' +
         'Only IPL and T20Is between full members count. The composite is in standard deviations (percentiles turned into normal scores, so ' +
-        'the gap between a great and a very good player is kept). OVR = 67 + 12 x SDs above the average for his role: 90+ is for the true greats.',
+        'the gap between a great and a very good player is kept). OVR = 67 + 12 x SDs above the average for his role: 90+ is for the true greats. ' +
+        "All-rounders: OVR = the better of their batting and bowling, each rated on the specialists' own scale, plus up to 8 points when the other " +
+        "skill is better than a part-timer's - so a weak second skill never pulls them below the specialist they would otherwise be. " +
+        'In the breakdown above the composite of an all-rounder is already on the OVR scale.',
     };
   },
   roleShort: key => ROLES.find(r => r.key === key)?.key || key,

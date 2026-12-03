@@ -19,7 +19,7 @@ export function RatingBreakdown({ player, pack }) {
       <div className="col" style={{ gap: 8 }}>
         {rb.components.map(c => (
           <div key={c.label}>
-            <div className="row" style={{ fontSize: 13 }}><span className="grow">{c.label} <span className="dim">x {c.weight}</span></span><b className="num">{Math.round(c.value)}</b></div>
+            <div className="row" style={{ fontSize: 13 }}><span className="grow">{c.label} {c.weight != null && <span className="dim">x {c.weight}</span>}</span><b className="num">{c.display ?? Math.round(c.value)}</b></div>
             <div className="rb-bar"><i style={{ width: `${Math.max(2, c.value)}%` }} /></div>
           </div>
         ))}

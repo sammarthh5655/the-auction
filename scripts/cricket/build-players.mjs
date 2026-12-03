@@ -519,9 +519,30 @@ async function main() {
     if (role === 'BAT') composite = 0.9 * batZ + 0.1 * nz(fielding);
     else if (role === 'WK') composite = 0.8 * batZ + 0.2 * nz(keeping);
     else if (role === 'BOWL') composite = 0.9 * bowlZ + 0.1 * nz(fielding);
-    // all-rounders: runs added + saved per match, then the stronger and the weaker discipline
-    else composite = 0.3 * nz(impact) + 0.5 * Math.max(batZ, bowlZ) + 0.2 * Math.min(batZ, bowlZ);
-    p._comp = { batting, bowling, fielding, keeping, composite, impact, bp, wp, batConf, bowlConf, role, ov };
+    // all-rounders: placeholder - rated on the specialist scales below, once those are known
+    else composite = 0;
+    p._comp = { batting, bowling, fielding, keeping, composite, impact, bp, wp, batConf, bowlConf, role, ov, batZ, bowlZ };
+  }
+
+  // ---- all-rounders: what their best skill is worth on the batters' or bowlers' own scale, plus up to 8 points for a
+  // second skill that is better than a part-timer's. A weak second skill never makes him worse than the specialist
+  // he would otherwise be (Russell's batting alone is worth a top batter's rating); a genuinely useful one adds.
+  const specStats = {};
+  for (const r of ['BAT', 'BOWL']) {
+    const v = pool.filter(p => p.all.m >= 20 && p._comp.role === r).map(p => p._comp.composite);
+    const mean = v.reduce((a, b) => a + b, 0) / v.length;
+    specStats[r] = { mean, sd: Math.sqrt(v.reduce((a, b) => a + (b - mean) ** 2, 0) / v.length) || 1 };
+  }
+  const specBell = (v, r) => 67 + 12 * (v - specStats[r].mean) / specStats[r].sd;
+  const PART_TIMER = nz(15); // a part-timer = 15th percentile of regular batters / bowlers
+  for (const p of pool) {
+    const c = p._comp; if (c.role !== 'AR') continue;
+    const asBat = specBell(0.9 * c.batZ + 0.1 * nz(c.fielding), 'BAT');
+    const asBowl = specBell(0.9 * c.bowlZ + 0.1 * nz(c.fielding), 'BOWL');
+    const second = asBat >= asBowl ? c.bowlZ : c.batZ;
+    const bonus = Math.min(8, 4.5 * Math.max(0, second - PART_TIMER));
+    c.ar = { asBat, asBowl, bonus };
+    c.composite = Math.max(asBat, asBowl) + bonus; // already on the OVR scale
   }
 
   // Overall rating: composite mapped onto 30..99 through its rank among established players,
@@ -539,7 +560,7 @@ async function main() {
     const mean = v.reduce((a, b) => a + b, 0) / v.length;
     roleStats[r] = { mean, sd: Math.sqrt(v.reduce((a, b) => a + (b - mean) ** 2, 0) / v.length) || 1 };
   }
-  const bellOvr = (v, r) => Math.max(30, Math.min(99, Math.round(67 + 12 * (v - roleStats[r].mean) / roleStats[r].sd)));
+  const bellOvr = (v, r) => Math.max(30, Math.min(99, Math.round(r === 'AR' ? v : 67 + 12 * (v - roleStats[r].mean) / roleStats[r].sd)));
 
   const usedTraits = new Set();
   for (const p of pool) {
@@ -592,6 +613,7 @@ async function main() {
           bowlRS: Math.round(p.metrics.bowlRS), bowlRS100: r1((100 * p.metrics.bowlRS) / Math.max(1, p.el.balls)),
           raPct: Math.round(c.bp.ra), ra100Pct: Math.round(c.bp.ra100), rsPct: Math.round(c.wp.rs), rs100Pct: Math.round(c.wp.rs100),
           impactPm: r1(p.metrics.impactPm), impactPct: Math.round(c.impact), eliteM: p.metrics.eliteM,
+          ...(c.ar ? { arAsBat: Math.round(c.ar.asBat), arAsBowl: Math.round(c.ar.asBowl), arBonus: r1(c.ar.bonus) } : {}),
         },
       },
       stats: { ipl, t20i },
