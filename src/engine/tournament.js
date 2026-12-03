@@ -9,7 +9,8 @@ export function buildSides(teams, lineups, players, pack, settings) {
   const pb = players.byId || byId(players);
   return Object.values(teams).map(t => {
     const xi = asArray(lineups?.[t.id]?.ids).map(id => pb[id]).filter(Boolean);
-    return { id: t.id, name: t.name, color: t.color, xi, ev: pack.evaluateLineup(xi, settings) };
+    const tactics = lineups?.[t.id]?.tactics || pack.autoTactics?.(xi, settings) || null;
+    return { id: t.id, name: t.name, color: t.color, xi, tactics, ev: pack.evaluateLineup(xi, settings, tactics) };
   });
 }
 

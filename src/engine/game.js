@@ -301,7 +301,9 @@ export function endAuctionUpdates(room, pack, players, now, why) {
   up['log/Z0000'] = { t: now, kind: 'info', text: `Auction complete - ${why}` };
   for (const t of values(room.teams)) {
     const squad = Object.keys(t.squad || {}).map(id => ctx.playersById[id]).filter(Boolean);
-    up[`lineups/${t.id}`] = { ids: pack.autoPickLineup(squad, room.settings), locked: t.type === 'bot' };
+    const ids = pack.autoPickLineup(squad, room.settings);
+    const tactics = pack.autoTactics ? pack.autoTactics(ids.map(id => ctx.playersById[id]).filter(Boolean), room.settings) : null;
+    up[`lineups/${t.id}`] = { ids, locked: t.type === 'bot', ...(tactics ? { tactics } : {}) };
   }
   return up;
 }
@@ -312,7 +314,7 @@ export function computeResults(room, pack, players) {
   const ranking = values(room.teams).map(t => {
     const ids = asArray(room.lineups?.[t.id]?.ids);
     const xi = ids.map(id => ctx.playersById[id]).filter(Boolean);
-    const ev = pack.evaluateLineup(xi, room.settings);
+    const ev = pack.evaluateLineup(xi, room.settings, room.lineups?.[t.id]?.tactics);
     return { teamId: t.id, total: Math.round(ev.total * 10) / 10, cats: Object.fromEntries(ev.cats.map(c => [c.key, Math.round(c.score * 10) / 10])), issues: ev.issues, ids };
   }).sort((a, b) => b.total - a.total);
   return { ranking, winner: ranking[0]?.teamId || null };

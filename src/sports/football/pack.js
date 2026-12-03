@@ -5,6 +5,7 @@
 import { clamp, sum } from '../../engine/util.js';
 import { valueScore } from '../../engine/rules.js';
 import { simulateFootball } from './matchSim.js';
+import * as TAC from './tactics.js';
 
 const ROLES = [
   { key: 'GK', label: 'Goalkeeper', plural: 'Goalkeepers', color: '#ffd54f', icon: '🧤' },
@@ -23,7 +24,7 @@ const attackVal = p => 0.7 * p.rating.attacking + 0.3 * p.rating.creativity;
 const midVal = p => 0.45 * p.rating.creativity + 0.25 * p.rating.winning + 0.15 * p.rating.attacking + 0.15 * p.rating.defending;
 const defVal = p => 0.75 * p.rating.defending + 0.25 * p.rating.winning;
 
-function evaluateLineup(players) {
+function evaluateLineup(players, settings, tactics) {
   const xi = players.slice(0, 11);
   const by = r => xi.filter(p => p.role === r);
   const gk = by('GK'), def = by('DEF'), mid = by('MID'), fwd = by('FWD');
@@ -33,6 +34,9 @@ function evaluateLineup(players) {
   const midfield = top([...mid.map(midVal), ...fwd.map(p => midVal(p) * 0.6), ...def.map(p => midVal(p) * 0.6)], [1, 0.95, 0.85]);
   const defence = top([...def.map(defVal), ...mid.map(p => defVal(p) * 0.6)], [1, 1, 0.95, 0.9]);
   const keeper = gk.length ? Math.max(...gk.map(p => 0.75 * p.rating.defending + 0.25 * p.ovr)) : 0;
+  // formation: tilts the lines, and players who do not fit it play out of position
+  const shape = TAC.formationOf(tactics?.formation) || TAC.formationOf(TAC.detectFormation(xi));
+  const attackF = clamp(attack * shape.att, 0, 100), midfieldF = clamp(midfield * shape.mid, 0, 100), defenceF = clamp(defence * shape.def, 0, 100);
   const issues = [];
   let balance = 100;
   const missing = 11 - xi.length;
@@ -44,17 +48,18 @@ function evaluateLineup(players) {
   if (mid.length < 2) { balance -= 12 * (2 - mid.length); issues.push(`Only ${mid.length} midfielder${mid.length === 1 ? '' : 's'}`); }
   if (!fwd.length && mid.length < 5) { balance -= 15; issues.push('No forward'); }
   if (fwd.length > 4) { balance -= 6 * (fwd.length - 4); issues.push(`${fwd.length} forwards - no shape`); }
+  const misfits = tactics?.formation ? TAC.outOfPosition(xi, shape.key) : 0;
+  if (misfits) { balance -= 7 * misfits; issues.push(`${misfits} player${misfits > 1 ? 's' : ''} out of position for a ${shape.key}`); }
   balance = clamp(balance, 0, 100);
   const cats = [
     { key: 'star', label: 'XI Rating', weight: 0.3, score: star, hint: 'Average OVR of the starting XI' },
-    { key: 'attack', label: 'Attack', weight: 0.2, score: attack, hint: 'Best three attackers: goals + chance creation' },
-    { key: 'midfield', label: 'Midfield', weight: 0.15, score: midfield, hint: 'Best three midfielders: creating, winning, covering' },
-    { key: 'defence', label: 'Defence', weight: 0.15, score: defence, hint: 'Best back four: clean sheets + goals conceded' },
+    { key: 'attack', label: 'Attack', weight: 0.2, score: attackF, hint: 'Best three attackers: goals + chance creation' },
+    { key: 'midfield', label: 'Midfield', weight: 0.15, score: midfieldF, hint: 'Best three midfielders: creating, winning, covering' },
+    { key: 'defence', label: 'Defence', weight: 0.15, score: defenceF, hint: 'Best back four: clean sheets + goals conceded' },
     { key: 'keeper', label: 'Goalkeeper', weight: 0.1, score: keeper, hint: 'Best goalkeeper in the XI' },
     { key: 'balance', label: 'Shape & Balance', weight: 0.1, score: balance, hint: 'Penalties for a missing keeper or a broken formation' },
   ];
-  const formation = `${def.length}-${mid.length}-${fwd.length}`;
-  return { total: sum(cats.map(c => c.weight * c.score)), cats, issues, formation };
+  return { total: sum(cats.map(c => c.weight * c.score)), cats, issues, formation: shape.key, style: TAC.styleOf(tactics?.style).key, misfits };
 }
 
 const FORMATIONS = [[4, 3, 3], [4, 4, 2], [4, 5, 1], [3, 5, 2], [3, 4, 3], [5, 3, 2], [4, 2, 4]];
@@ -247,6 +252,8 @@ const football = {
   evaluateLineup,
   autoPickLineup,
   simulateMatch: simulateFootball,
+  tactics: TAC,
+  autoTactics: (xi, settings) => TAC.autoTactics(xi, evaluateLineup(xi, settings).cats),
   matchPoints: { win: 3, draw: 1 },
   matchLabel: 'match',
   loadCharacter: () => import('./FootballCharacter.jsx'),

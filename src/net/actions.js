@@ -40,8 +40,8 @@ export function makeActions({ backend, code, pack, players, getRoom }) {
     async requestTeam(teamId) {
       await backend.update({ [`${base}/members/${backend.uid}/claim`]: teamId, [`${base}/members/${backend.uid}/claimAt`]: backend.now() });
     },
-    async saveLineup(teamId, ids, locked) {
-      await backend.update({ [`${base}/lineups/${teamId}`]: { ids, locked: !!locked } });
+    async saveLineup(teamId, ids, locked, tactics) {
+      await backend.update({ [`${base}/lineups/${teamId}`]: { ids, locked: !!locked, ...(tactics ? { tactics } : {}) } });
     },
     async updateSettings(settings) {
       await backend.update({ [`${base}/settings`]: settings });

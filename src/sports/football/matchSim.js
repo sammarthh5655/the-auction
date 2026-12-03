@@ -7,6 +7,7 @@
  * Output: a full match record - timeline of events with commentary, shot map positions and match stats.
  */
 
+import { matchup, styleOf } from './tactics.js';
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const pickW = (rng, items, w) => {
   const ws = items.map(w), tot = ws.reduce((a, b) => a + b, 0);
@@ -49,6 +50,7 @@ function teamModel(side) {
     att: catS(side, 'attack'), mid: catS(side, 'midfield'), def: catS(side, 'defence'),
     keeper: gk ? catS(side, 'keeper') : 12, star: catS(side, 'star'), balance: catS(side, 'balance'),
     red: 0, sentOff: new Set(), yellows: {},
+    style: styleOf(side.tactics?.style), formation: side.ev.formation || null,
   };
 }
 
@@ -79,6 +81,7 @@ export function simulateFootball(A, B, rng, { knockout } = {}) {
     const mates = outs.filter(p => p !== shooter);
     const assist = forced?.assist !== undefined ? forced.assist : (mates.length && rng() < 0.78 ? pickW(rng, mates, creatorW) : null);
     let xg = kind === 'big' ? 0.3 + rng() * 0.26 : kind === 'box' ? 0.055 + rng() * 0.095 : kind === 'long' ? 0.02 + rng() * 0.03 : kind === 'pen' ? 0.77 : 0.05 + rng() * 0.1;
+    if (kind !== 'pen') xg = Math.min(0.85, xg * me.style.quality * matchup(me.style.key, opp.style.key));
     const finishing = clamp(0.8 + g90(shooter) * 0.45 + ((shooter.rating?.attacking ?? 50) - 60) / 250, 0.6, 1.35);
     const keeping = clamp(1.25 - opp.keeper / 160, 0.6, 1.25);
     const pressure = clamp(1 + (strength(t, 'att') - strength(o, 'def')) / 260, 0.75, 1.3);
@@ -155,7 +158,7 @@ export function simulateFootball(A, B, rng, { knockout } = {}) {
     for (let m = from; m <= to + added; m++) {
       const minute = m > to ? `${to}+${m - to}` : m;
       // possession
-      const pA = clamp(0.5 + (strength(0, 'mid') - strength(1, 'mid')) / 230 + (strength(0, 'star') - strength(1, 'star')) / 500 + momentum * 0.05 + (T[1].red - T[0].red) * 0.06, 0.28, 0.72);
+      const pA = clamp(0.5 + (strength(0, 'mid') - strength(1, 'mid')) / 230 + (strength(0, 'star') - strength(1, 'star')) / 500 + momentum * 0.05 + (T[1].red - T[0].red) * 0.06 + T[0].style.poss - T[1].style.poss, 0.22, 0.78);
       momentum *= 0.92;
       stats[0].poss += pA; stats[1].poss += 1 - pA; stats[0].ticks++; stats[1].ticks++;
       const t = rng() < pA ? 0 : 1, o = 1 - t;
@@ -163,17 +166,22 @@ export function simulateFootball(A, B, rng, { knockout } = {}) {
       const diff = goals[t] - goals[o];
       const late = (typeof m === 'number' ? m : to) >= (to === 120 ? 105 : 70);
       const state = diff < 0 && late ? 1.35 : diff > 0 && late ? 0.82 : 1;
-      const pChance = 0.262 * Math.exp((strength(t, 'att') - strength(o, 'def')) / 55) * state * (to > 90 ? 0.9 : 1);
+      const mins = typeof m === 'number' ? m : to;
+      // styles: how many chances each side creates / allows; a high press runs out of legs late on
+      const tired = s => (s.tiresAfter && mins >= s.tiresAfter ? 1 : 0);
+      const tactic = T[t].style.chanceFor * T[o].style.chanceAgainst * (1 + 0.12 * tired(T[o].style)) * (1 - 0.1 * tired(T[t].style));
+      const pChance = 0.262 * Math.exp((strength(t, 'att') - strength(o, 'def')) / 55) * state * (to > 90 ? 0.9 : 1) * tactic;
       if (rng() < pChance) {
         const k = rng();
         shot(t, minute, k < 0.13 ? 'big' : k < 0.66 ? 'box' : k < 0.9 ? 'long' : 'header');
       } else if (rng() < 0.065) { corner(t, minute); }
       else if (rng() < 0.03) { stats[t].offsides++; }
-      if (rng() < 0.215) foul(o, minute);
+      if (rng() < 0.215 * T[o].style.fouls) foul(o, minute);
     }
   }
 
-  push({ min: 0, type: 'ko', text: `And we're under way! ${A.name} get us started.` });
+  const lineUp = x => `${x.side.name} ${x.formation ? `in a ${x.formation}` : ''}${x.style.key !== 'balanced' ? ` (${x.style.label.toLowerCase()})` : ''}`.trim();
+  push({ min: 0, type: 'ko', text: `${lineUp(T[0])} against ${lineUp(T[1])}. And we're under way!` });
   play(1, 45, 'first', 1 + Math.floor(rng() * 3));
   push({ min: 45, type: 'ht', text: `Half-time: ${A.name} ${goals[0]}-${goals[1]} ${B.name}.`, big: true });
   play(46, 90, 'second', 2 + Math.floor(rng() * 5));

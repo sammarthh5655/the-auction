@@ -5,6 +5,49 @@ import PlayerDetail from '../components/PlayerDetail.jsx';
 import { asArray, formatMoney, values } from '../engine/util.js';
 import JoinTeam from '../components/JoinTeam.jsx';
 
+/** Football only: formation + playing style, with the XI laid out on a pitch. */
+function TacticsPanel({ pack, xi, tactics, setTactics, locked }) {
+  const T = pack.tactics;
+  const natural = T.detectFormation(xi);
+  const f = T.formationOf(tactics.formation) || T.formationOf(natural);
+  const lines = ['FWD', 'MID', 'DEF', 'GK'].map(r => ({ r, slots: r === 'GK' ? 1 : f[r], ps: xi.filter(p => p.role === r) }));
+  const set = patch => !locked && setTactics({ ...tactics, ...patch });
+  const short = n => { const w = n.split(' '); return w.length > 1 ? w.slice(1).join(' ') : n; };
+  return (
+    <div className="panel tactics">
+      <h3 style={{ marginBottom: 8 }}>📋 Tactics</h3>
+      <div className="label">Formation</div>
+      <div className="chips" style={{ marginBottom: 6 }}>
+        {T.FORMATIONS.map(x => (
+          <button key={x.key} className={`chip ${f.key === x.key ? 'on' : ''}`} disabled={locked} onClick={() => set({ formation: x.key })} title={x.desc}>
+            {x.key}{x.key === natural ? ' ✓' : ''}
+          </button>
+        ))}
+      </div>
+      <div className="hint" style={{ marginBottom: 10 }}>{f.desc}. ✓ = fits the players you picked. {f.att > 1 ? `Attack +${Math.round((f.att - 1) * 100)}%` : f.att < 1 ? `Attack ${Math.round((f.att - 1) * 100)}%` : ''}{f.def !== 1 ? ` · Defence ${f.def > 1 ? '+' : ''}${Math.round((f.def - 1) * 100)}%` : ''}{f.mid !== 1 ? ` · Midfield ${f.mid > 1 ? '+' : ''}${Math.round((f.mid - 1) * 100)}%` : ''}</div>
+      <div className="mini-pitch">
+        {lines.map(l => (
+          <div key={l.r} className="pline">
+            {Array.from({ length: Math.max(l.slots, l.ps.length) }, (_, i) => {
+              const p = l.ps[i];
+              const extra = i >= l.slots;
+              return <span key={i} className={`pdot ${p ? '' : 'empty'} ${extra ? 'misfit' : ''}`} title={extra ? 'Out of position for this formation' : ''}>{p ? short(p.name) : l.r}</span>;
+            })}
+          </div>
+        ))}
+      </div>
+      <div className="label" style={{ marginTop: 12 }}>Playing style</div>
+      <div className="style-grid">
+        {T.STYLES.map(st => (
+          <button key={st.key} className={`style-card ${tactics.style === st.key ? 'on' : ''}`} disabled={locked} onClick={() => set({ style: st.key })}>
+            <b>{st.icon} {st.label}</b><span>{st.desc}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function LineupEditor({ team, room, pack, players, onSave, locked }) {
   const toast = useToast();
   const squad = useMemo(() => Object.keys(team.squad || {}).map(id => players.byId[id]).filter(Boolean).sort((a, b) => b.ovr - a.ovr), [team, players]);
@@ -14,7 +57,10 @@ export function LineupEditor({ team, room, pack, players, onSave, locked }) {
   useEffect(() => { setIds(asArray(room.lineups?.[team.id]?.ids)); }, [room.lineups, team.id]);
   const size = pack.lineupSize;
   const xi = ids.map(id => players.byId[id]).filter(Boolean);
-  const ev = pack.evaluateLineup(xi, room.settings);
+  const savedTactics = room.lineups?.[team.id]?.tactics || null;
+  const [tactics, setTactics] = useState(() => savedTactics || (pack.autoTactics ? pack.autoTactics(xi, room.settings) : null));
+  const ev = pack.evaluateLineup(xi, room.settings, tactics || undefined);
+  const tacticsDirty = !!pack.tactics && JSON.stringify(tactics) !== JSON.stringify(savedTactics);
   const os = xi.filter(p => p.overseas).length;
   const osMax = room.settings.squad.lineupOverseasMax;
   const toggle = p => {
@@ -23,7 +69,11 @@ export function LineupEditor({ team, room, pack, players, onSave, locked }) {
     else if (ids.length >= size) toast(`${pack.labels.lineup} is full - remove someone first`, 'bad');
     else setIds([...ids, p.id]);
   };
-  const auto = () => setIds(pack.autoPickLineup(squad, room.settings));
+  const auto = () => {
+    const next = pack.autoPickLineup(squad, room.settings);
+    setIds(next);
+    if (pack.autoTactics) setTactics(t => ({ ...pack.autoTactics(next.map(id => players.byId[id]).filter(Boolean), room.settings), style: t?.style || 'balanced' }));
+  };
   return (
     <div className="xi-layout">
       <div className="panel">
@@ -44,6 +94,7 @@ export function LineupEditor({ team, room, pack, players, onSave, locked }) {
         </div>
       </div>
       <div className="col" style={{ gap: 12 }}>
+        {pack.tactics && tactics && <TacticsPanel pack={pack} xi={xi} tactics={tactics} setTactics={setTactics} locked={locked} />}
         <div className="panel">
           <div className="row"><h3 className="grow" style={{ margin: 0 }}>{pack.labels.lineup}</h3><span className="tag">{xi.length}/{size}</span>{room.settings.squad.overseasOn && <span className={`tag ${os > osMax ? 'bad' : ''}`}>OS {os}/{osMax}</span>}</div>
           <div className="col" style={{ gap: 4, marginTop: 10 }}>
@@ -55,9 +106,9 @@ export function LineupEditor({ team, room, pack, players, onSave, locked }) {
           <div className="divider" />
           <div className="row"><span className="grow label">Projected team score</span><span className="num gold" style={{ fontSize: 28 }}>{ev.total.toFixed(1)}</span></div>
           {ev.issues.map(x => <div key={x} className="hint bad">⚠ {x}</div>)}
-          {!locked && <Button variant="primary" style={{ width: '100%', marginTop: 12 }} onClick={() => onSave(ids, true)}>Lock in {pack.labels.lineup}</Button>}
+          {!locked && <Button variant="primary" style={{ width: '100%', marginTop: 12 }} onClick={() => onSave(ids, true, tactics)}>Lock in {pack.labels.lineup}</Button>}
           {locked && <div className="note" style={{ marginTop: 12 }}>Locked in. Waiting for the other teams…</div>}
-          {!locked && ids.join() !== saved.join() && <Button size="small" style={{ width: '100%', marginTop: 8 }} onClick={() => onSave(ids, false)}>Save draft</Button>}
+          {!locked && (ids.join() !== saved.join() || tacticsDirty) && <Button size="small" style={{ width: '100%', marginTop: 8 }} onClick={() => onSave(ids, false, tactics)}>Save draft</Button>}
         </div>
       </div>
       {detail && <PlayerDetail player={detail} pack={pack} onClose={() => setDetail(null)} />}
@@ -88,7 +139,7 @@ export default function Lineup({ room, isHost, actions, myTeams, pack, players, 
         </div>
       )}
       {team ? <LineupEditor key={team.id} team={team} room={room} pack={pack} players={players} locked={!!room.lineups?.[team.id]?.locked}
-        onSave={(ids, lock) => actions.saveLineup(team.id, ids, lock)} />
+        onSave={(ids, lock, tactics) => actions.saveLineup(team.id, ids, lock, pack.tactics ? tactics : undefined)} />
         : <div className="panel muted">You are spectating. Waiting for teams to lock their lineups…</div>}
     </div>
   );
