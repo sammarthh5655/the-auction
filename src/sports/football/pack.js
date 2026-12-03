@@ -4,6 +4,7 @@
  */
 import { clamp, sum } from '../../engine/util.js';
 import { valueScore } from '../../engine/rules.js';
+import { simulateFootball } from './matchSim.js';
 
 const ROLES = [
   { key: 'GK', label: 'Goalkeeper', plural: 'Goalkeepers', color: '#ffd54f', icon: '🧤' },
@@ -71,55 +72,6 @@ function autoPickLineup(squad) {
 }
 const ORDER = { GK: 0, DEF: 1, MID: 2, FWD: 3 };
 const order = list => list.slice().sort((a, b) => ORDER[a.role] - ORDER[b.role] || b.ovr - a.ovr);
-
-// ---------------------------------------------------------------- match simulation
-const catS = (side, k) => side.ev.cats.find(c => c.key === k)?.score ?? 0;
-function poisson(lambda, rng) { const L = Math.exp(-lambda); let k = 0, p = 1; do { k++; p *= rng(); } while (p > L); return k - 1; }
-const pickW = (rng, items, w) => { const t = items.reduce((a, x) => a + w(x), 0); let r = rng() * t; for (const x of items) { r -= w(x); if (r <= 0) return x; } return items[items.length - 1]; };
-/** expected goals for `att` against `def` - attack + midfield + overall quality vs defence + keeper */
-function xg(att, def) {
-  const a = 0.55 * catS(att, 'attack') + 0.25 * catS(att, 'midfield') + 0.2 * catS(att, 'star');
-  const d = 0.55 * catS(def, 'defence') + 0.3 * catS(def, 'keeper') + 0.15 * catS(def, 'midfield');
-  const shape = (catS(att, 'balance') - catS(def, 'balance')) / 200;
-  return Math.max(0.15, Math.min(4.5, 1.35 * Math.exp((a - d) / 30 + shape)));
-}
-function scorers(side, goals, rng, from = 1, to = 90) {
-  const pool = side.xi.filter(p => p.role !== 'GK');
-  const w = p => Math.max(1, p.rating.attacking) ** 2 * (p.role === 'FWD' ? 1.4 : p.role === 'MID' ? 0.8 : 0.25);
-  const out = [];
-  for (let i = 0; i < goals && pool.length; i++) out.push({ team: side.id, player: pickW(rng, pool, w).name, minute: from + Math.floor(rng() * (to - from + 1)) });
-  return out;
-}
-function simulateMatch(A, B, rng, { knockout } = {}) {
-  let gA = poisson(xg(A, B), rng), gB = poisson(xg(B, A), rng);
-  const events = [...scorers(A, gA, rng), ...scorers(B, gB, rng)];
-  let detail = '', winner = gA > gB ? A.id : gB > gA ? B.id : null;
-  if (!winner && knockout) {
-    const eA = poisson(xg(A, B) / 3, rng), eB = poisson(xg(B, A) / 3, rng);
-    events.push(...scorers(A, eA, rng, 91, 120), ...scorers(B, eB, rng, 91, 120));
-    gA += eA; gB += eB;
-    if (gA !== gB) { winner = gA > gB ? A.id : B.id; detail = 'after extra time'; }
-    else {
-      // penalties: the better keeper tilts the odds
-      const pA = 0.5 + (catS(A, 'keeper') - catS(B, 'keeper')) / 400;
-      winner = rng() < pA ? A.id : B.id;
-      const w = 4 + Math.floor(rng() * 2), l = w - 1 - Math.floor(rng() * 2);
-      detail = `${winner === A.id ? A.name : B.name} win ${w}-${l} on penalties`;
-    }
-  }
-  events.sort((x, y) => x.minute - y.minute);
-  const fmt = id => {
-    const by = {};
-    for (const e of events.filter(e => e.team === id)) (by[e.player] ||= []).push(`${e.minute > 90 ? `90+${e.minute - 90}` : e.minute}'`);
-    return Object.entries(by).map(([n, m]) => `${n} ${m.join(', ')}`).join('; ');
-  };
-  return {
-    winner, detail: detail || (winner ? '' : 'Draw'),
-    scoreA: String(gA), scoreB: String(gB),
-    margin: { forA: gA, forB: gB },
-    highlights: [fmt(A.id) && `${A.name}: ${fmt(A.id)}`, fmt(B.id) && `${B.name}: ${fmt(B.id)}`].filter(Boolean),
-  };
-}
 
 // ---------------------------------------------------------------- pack
 const football = {
@@ -221,7 +173,7 @@ const football = {
   },
   evaluateLineup,
   autoPickLineup,
-  simulateMatch,
+  simulateMatch: simulateFootball,
   matchPoints: { win: 3, draw: 1 },
   matchLabel: 'match',
   loadCharacter: () => import('./FootballCharacter.jsx'),

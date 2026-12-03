@@ -6,6 +6,7 @@
  */
 import { clamp, sum } from '../../engine/util.js';
 import { valueScore } from '../../engine/rules.js';
+import { simulateT20 } from './matchSim.js';
 
 const ROLES = [
   { key: 'BAT', label: 'Batter', plural: 'Batters', color: '#4fb3ff', icon: '🏏' },
@@ -104,83 +105,6 @@ function autoPickLineup(squad, settings) {
   }
   // batting order: by batting score, keeper kept in the middle order
   return chosen.sort((a, b) => byIdLocal[b].rating.batting - byIdLocal[a].rating.batting);
-}
-
-// ---------------------------------------------------------------- match simulation (T20)
-const gauss = rng => Math.sqrt(-2 * Math.log(rng() || 1e-9)) * Math.cos(2 * Math.PI * rng());
-const pickWeighted = (rng, items, w) => {
-  const tot = items.reduce((a, x) => a + w(x), 0); let r = rng() * tot;
-  for (const x of items) { r -= w(x); if (r <= 0) return x; }
-  return items[items.length - 1];
-};
-const cat = (side, k) => side.ev.cats.find(c => c.key === k)?.score ?? 0;
-const oversOf = balls => `${Math.floor(balls / 6)}${balls % 6 ? '.' + (balls % 6) : ''}`;
-
-/** One innings: returns { runs, wkts, balls }. With a target, the chase stops once it is reached. */
-function innings(bat, bowl, rng, target) {
-  const b = cat(bat, 'batting'), w = cat(bowl, 'bowling');
-  const shortXI = 11 - bat.xi.length;
-  let potential = Math.round(158 + (b - w) * 1.15 + gauss(rng) * 19 - shortXI * 9);
-  potential = Math.max(55, Math.min(265, potential));
-  let wkts = Math.round(5.6 + (w - b) / 9.5 + gauss(rng) * 1.8 + shortXI * 0.6);
-  wkts = Math.max(1, Math.min(10, wkts));
-  let balls = 120;
-  if (wkts === 10) balls = 120 - Math.floor(rng() * 28);
-  if (target != null) {
-    if (potential >= target) {
-      const spare = potential - target;
-      return { runs: target + (rng() < 0.4 ? Math.floor(rng() * 5) : 0), wkts: Math.min(wkts, 9), balls: Math.max(84, 120 - Math.floor(spare * 0.32 + rng() * 9)), chased: true };
-    }
-    if (potential === target - 1) return { runs: potential, wkts: Math.min(wkts, 9), balls: 120, tie: true };
-  }
-  return { runs: potential, wkts, balls };
-}
-
-function performers(bat, bowl, inn, rng) {
-  const batters = bat.xi.slice().sort((a, b) => b.rating.batting - a.rating.batting).slice(0, 7);
-  const bowlers = bowl.xi.filter(p => p.role === 'BOWL' || p.role === 'AR' || p.rating.bowling >= 35);
-  const out = {};
-  if (batters.length) {
-    const p = pickWeighted(rng, batters, x => Math.max(1, x.rating.batting) ** 2);
-    const runs = Math.max(8, Math.round(inn.runs * (0.24 + rng() * 0.22)));
-    const sr = 1.15 + p.rating.batting / 220 + rng() * 0.45;
-    out.bat = `${p.name} ${runs}${rng() < 0.35 ? '*' : ''} (${Math.max(6, Math.round(runs / sr))})`;
-  }
-  if (bowlers.length && inn.wkts > 0) {
-    const p = pickWeighted(rng, bowlers, x => Math.max(1, x.rating.bowling) ** 2);
-    const wk = Math.min(inn.wkts, 1 + Math.floor(rng() * Math.min(4, inn.wkts)) + (rng() < 0.15 ? 1 : 0));
-    const econ = Math.max(4.5, 9.4 - (p.rating.bowling - 50) / 25 + gauss(rng) * 1.1);
-    out.bowl = `${p.name} ${Math.min(5, wk)}/${Math.round(econ * 4)}`;
-  }
-  return out;
-}
-
-function simulateMatch(A, B, rng) {
-  // toss: the winner usually chooses to chase in T20
-  const tossA = rng() < 0.5;
-  const [first, second] = tossA ? (rng() < 0.7 ? [B, A] : [A, B]) : (rng() < 0.7 ? [A, B] : [B, A]);
-  const i1 = innings(first, second, rng);
-  const i2 = innings(second, first, rng, i1.runs + 1);
-  let winner, detail;
-  if (i2.tie) {
-    const so = rng() < 0.5 + (cat(second, 'star') - cat(first, 'star')) / 100;
-    winner = so ? second.id : first.id;
-    detail = `Tie - ${(so ? second : first).name} win the super over`;
-  } else if (i2.chased) { winner = second.id; detail = `${second.name} won by ${10 - i2.wkts} wicket${10 - i2.wkts === 1 ? '' : 's'} (${120 - i2.balls} balls left)`; }
-  else { winner = first.id; detail = `${first.name} won by ${i1.runs - i2.runs} run${i1.runs - i2.runs === 1 ? '' : 's'}`; }
-  const score = inn => `${inn.runs}/${inn.wkts}${inn.balls < 120 ? ` (${oversOf(inn.balls)})` : ''}`;
-  const p1 = performers(first, second, i1, rng), p2 = performers(second, first, i2, rng);
-  const sc = { [first.id]: score(i1), [second.id]: score(i2) };
-  const runs = { [first.id]: i1.runs, [second.id]: i2.runs };
-  return {
-    winner, detail,
-    scoreA: sc[A.id], scoreB: sc[B.id],
-    margin: { forA: runs[A.id], forB: runs[B.id] },
-    batFirst: first.id,
-    // p1 = first innings (first's batter, second's bowler); p2 the other way round
-    highlights: [[first, p1.bat, p2.bowl], [second, p2.bat, p1.bowl]]
-      .map(([t, bt, bw]) => [bt, bw].filter(Boolean).length && `${t.name}: ${[bt, bw].filter(Boolean).join(', ')}`).filter(Boolean),
-  };
 }
 
 // ---------------------------------------------------------------- pack
@@ -307,7 +231,7 @@ const cricket = {
   // ------------------------------------------------ lineup + verdict
   evaluateLineup,
   autoPickLineup,
-  simulateMatch,
+  simulateMatch: simulateT20,
   matchPoints: { win: 2, draw: 1 },
   matchLabel: 'T20',
 

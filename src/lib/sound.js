@@ -78,6 +78,13 @@ export const sfx = {
   },
   win() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone({ freq: f, type: 'triangle', dur: 0.6, vol: 0.15, delay: i * 0.11 })); },
   error() { tone({ freq: 180, type: 'square', dur: 0.12, vol: 0.1 }); },
+  // match day
+  crowd(big) { noise({ dur: big ? 2.4 : 1.1, vol: big ? 0.26 : 0.12, freq: 700, q: 0.35, sweep: big ? 900 : 300 }); },
+  bat() { noise({ dur: 0.05, vol: 0.5, freq: 2600, q: 1.2 }); tone({ freq: 380, type: 'triangle', dur: 0.08, vol: 0.18 }); },
+  wicket() { tone({ freq: 120, type: 'sine', dur: 0.4, vol: 0.7, slide: -60 }); noise({ dur: 0.25, vol: 0.35, freq: 1800, q: 0.7 }); noise({ dur: 1.4, vol: 0.14, freq: 600, q: 0.4, delay: 0.2, sweep: 400 }); },
+  whistle(n = 1) { for (let i = 0; i < n; i++) { tone({ freq: 2900, type: 'sine', dur: i === n - 1 ? 0.55 : 0.22, vol: 0.16, delay: i * 0.3 }); tone({ freq: 3150, type: 'sine', dur: i === n - 1 ? 0.55 : 0.22, vol: 0.06, delay: i * 0.3 }); } },
+  goal() { this.whistle(1); noise({ dur: 3.2, vol: 0.3, freq: 800, q: 0.3, delay: 0.1, sweep: 1200 }); [392, 523, 659, 784].forEach((f, i) => tone({ freq: f, type: 'triangle', dur: 0.6, vol: 0.1, delay: 0.35 + i * 0.1 })); },
+  groan() { noise({ dur: 1.2, vol: 0.14, freq: 500, q: 0.5, sweep: -250 }); },
 };
 
 // Optional auctioneer voice (Web Speech API)
