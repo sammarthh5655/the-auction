@@ -20,6 +20,7 @@ export default function HowTo({ pack }) {
           You can never bid more than you can afford while still keeping enough to fill your minimum squad, and you can't exceed the squad or overseas limits.
           If a team is still short at the end, a supplementary round gives it a chance to fill up.
           <br /><br /><b>Votes:</b> under the player on the block, tap <b>Who's next?</b> to vote for the category of the next player (for example bowlers or forwards). The most-voted category comes up next, and votes stay until you change them. <b>Skip player</b> passes on the current player: once every team that could still bid has skipped, he goes to the unsold list (and returns in the second round if it is on). The host can switch both off under Auction rules.
+          <br /><br /><b>Late to the party?</b> Join with the room code at any time. You watch first, then tap <b>Take over</b> on any bot team (or a team whose player left) to play it from there - squad, purse and line-up exactly as they are. The host can turn this off under Bots.
         </div>
         <div className="panel">
           <h3>3 · The verdict</h3>

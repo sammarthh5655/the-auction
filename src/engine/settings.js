@@ -29,6 +29,7 @@ export function defaultSettings(pack) {
     order: 'sets', marqueeCount: 12, setSize: 8,
     secondRound: true, secondRoundDiscount: 50,
     voting: { category: true, skip: true }, // mid-auction "who's next?" vote + skip-the-player vote
+    joinMidGame: true,                       // late joiners can take over a bot team (or one whose player left)
     retention: { on: false, max: 2 },
     rtm: { on: false, cards: 1 },
     bots: { allowed: true, difficulty: 'medium' },

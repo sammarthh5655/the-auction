@@ -216,6 +216,9 @@ export default function Lobby({ room, isHost, actions, backend, pack, players, c
           {tab === 'bots' && (
             <div className="settings-grid">
               <Field label="Allow bots" hint="Bots fill empty seats"><Toggle checked={s.bots.allowed} onChange={v => edit(x => { x.bots.allowed = v; if (!v) x.teams = x.teams.map(t => ({ ...t, type: 'human' })); return x; })} disabled={ro} /></Field>
+              <Field label="Late joiners" hint="Friends who join after the start can take over a bot team, or a team whose player left, with its squad and purse as they are">
+                <Toggle checked={s.joinMidGame !== false} onChange={v => edit(x => ({ ...x, joinMidGame: v }))} label="Can join mid-game" disabled={ro} />
+              </Field>
               <Field label="Bot difficulty" hint="Hard bots value players precisely, pace their budget and snipe late">
                 <Seg value={s.bots.difficulty} disabled={ro} onChange={v => edit(x => { x.bots.difficulty = v; return x; })} options={[{ value: 'easy', label: 'Easy' }, { value: 'medium', label: 'Medium' }, { value: 'hard', label: 'Hard' }]} />
               </Field>

@@ -12,6 +12,7 @@ import {
   openNextLotUpdates, rtmTxn, settleLotUpdates, startGameUpdates,
 } from '../engine/game.js';
 import { skipLotTxn, skipOn, skipState } from '../engine/votes.js';
+import { claimUpdates, hasClaims } from '../engine/joins.js';
 
 export const prefix = (code, map) => Object.fromEntries(Object.entries(map).map(([k, v]) => [`rooms/${code}/${k}`, v]));
 
@@ -55,7 +56,8 @@ export function createHostRunner({ backend, code, pack, players, rng = Math.rand
         const player = ctx.playersById[lot.pid];
         const go = plan;
         plan = { ...plan, none: true };
-        if (team && lotBidCheck(team, player, go.amount, ctx, lot).ok) {
+        // (the team may have been handed to a late joiner since the bot planned this bid)
+        if (team?.type === 'bot' && lotBidCheck(team, player, go.amount, ctx, lot).ok) {
           await backend.transaction(`${base}/lot`, bidTxn({ seq: lot.seq, teamId: go.teamId, amount: go.amount, now, timerMs: room.settings.timer * 1000 }));
         }
       }
@@ -108,6 +110,8 @@ export function createHostRunner({ backend, code, pack, players, rng = Math.rand
 
   async function tick(now) {
     const st = room?.meta?.status;
+    // late joiners asking to take over a team
+    if (hasClaims(room)) { const up = claimUpdates(room, now); if (Object.keys(up).length) { await write(up); return; } }
     if (st === 'retention') return draftTick(now);
     if (st === 'auction') return auctionTick(now);
     if (st === 'lineup') return lineupTick(now);

@@ -36,6 +36,10 @@ export function makeActions({ backend, code, pack, players, getRoom }) {
     async voteSkip(teamId, seq) {
       await backend.update({ [`${base}/members/${backend.uid}/skip/${teamId}`]: seq ?? null });
     },
+    /** Late joiner: ask the host to hand over a bot team (or one whose player left). */
+    async requestTeam(teamId) {
+      await backend.update({ [`${base}/members/${backend.uid}/claim`]: teamId, [`${base}/members/${backend.uid}/claimAt`]: backend.now() });
+    },
     async saveLineup(teamId, ids, locked) {
       await backend.update({ [`${base}/lineups/${teamId}`]: { ids, locked: !!locked } });
     },

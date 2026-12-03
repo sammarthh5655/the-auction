@@ -7,6 +7,7 @@ import { asArray, formatMoney, values } from '../engine/util.js';
 import { lotBidCheck, purseLeft, purseMinor, remainingRequirements, squadEntries } from '../engine/rules.js';
 import { makeCtx } from '../engine/game.js';
 import { ANY, categoryTally, skipOn, skipState, votingOn } from '../engine/votes.js';
+import JoinTeam from '../components/JoinTeam.jsx';
 import { useNow } from '../hooks/useRoom.js';
 import { say, sfx } from '../lib/sound.js';
 import { markSlow, revealMode } from '../three/capability.js';
@@ -198,6 +199,7 @@ export default function Auction({ room, isHost, actions, myTeams, backend, pack,
         </aside>
 
         <main className="col" style={{ gap: 12, minWidth: 0 }}>
+          <JoinTeam room={room} backend={backend} actions={actions} myTeams={myTeams} pack={pack} mode={mode} />
           <div className="stage">
             {lot && player && <Stage lot={lot} player={player} pack={pack} base={lot.base} mode3d={mode3d} setMode3d={setMode3d} />}
             <div className="stage-head">

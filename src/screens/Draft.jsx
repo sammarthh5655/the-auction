@@ -6,8 +6,9 @@ import { draftState, makeCtx } from '../engine/game.js';
 import { bidCheck } from '../engine/rules.js';
 import { asArray, formatMoney } from '../engine/util.js';
 import { useNow } from '../hooks/useRoom.js';
+import JoinTeam from '../components/JoinTeam.jsx';
 
-export default function Draft({ room, actions, myTeams, backend, pack, players }) {
+export default function Draft({ room, actions, myTeams, backend, pack, players, mode: roomMode }) {
   const now = useNow(250, backend.now);
   const ctx = useMemo(() => makeCtx(room, pack, players), [room, pack, players]);
   const st = draftState(room, pack, ctx);
@@ -25,6 +26,7 @@ export default function Draft({ room, actions, myTeams, backend, pack, players }
 
   return (
     <div className="page wide">
+      <JoinTeam room={room} backend={backend} actions={actions} myTeams={myTeams} pack={pack} mode={roomMode} />
       <div className="section-title">Retention & RTM draft</div>
       <div className="muted" style={{ marginBottom: 14 }}>
         Teams take turns in snake order. <b>Retain</b> keeps a player now at a fixed slab price. <b>RTM tag</b> sends him into the auction, and if a rival buys him you can match the final bid.

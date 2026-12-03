@@ -3,6 +3,7 @@ import { Button, useToast } from '../components/ui.jsx';
 import { PlayerRow } from '../components/PlayerCard.jsx';
 import PlayerDetail from '../components/PlayerDetail.jsx';
 import { asArray, formatMoney, values } from '../engine/util.js';
+import JoinTeam from '../components/JoinTeam.jsx';
 
 export function LineupEditor({ team, room, pack, players, onSave, locked }) {
   const toast = useToast();
@@ -64,7 +65,7 @@ export function LineupEditor({ team, room, pack, players, onSave, locked }) {
   );
 }
 
-export default function Lineup({ room, isHost, actions, myTeams, pack, players }) {
+export default function Lineup({ room, isHost, actions, myTeams, pack, players, backend, mode }) {
   const mine = myTeams.map(id => room.teams[id]).filter(Boolean);
   const [active, setActive] = useState(mine[0]?.id);
   const team = room.teams[active] || mine[0];
@@ -72,6 +73,7 @@ export default function Lineup({ room, isHost, actions, myTeams, pack, players }
   const lockedCount = teams.filter(t => room.lineups?.[t.id]?.locked).length;
   return (
     <div className="page wide">
+      <JoinTeam room={room} backend={backend} actions={actions} myTeams={myTeams} pack={pack} mode={mode} />
       <div className="row wrap" style={{ marginBottom: 14 }}>
         <div className="grow">
           <div className="section-title">Pick your {pack.labels.lineup}</div>
