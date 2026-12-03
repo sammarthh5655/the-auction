@@ -14,7 +14,7 @@ Two sport packs: **Cricket** (IPL + T20I) and **Football** (Europe's top leagues
   - Auction: timer, order (shuffled, by sets, or marquee first), how many players, and a second round for unsold players.
   - Retention and RTM cards, bots and difficulty.
   - Presets you can save and reuse.
-- **Player database:** 898 players covering every IPL season from 2008 to 2026, plus T20I stars who never played IPL. Real numbers come from Cricsheet ball-by-ball data. Each player has an era-adjusted, percentile-based rating, and the card shows the full breakdown.
+- **Player database:** 898 players covering every IPL season from 2008 to 2026, plus T20I stars who never played IPL. Real numbers come from Cricsheet ball-by-ball data. Each player has a phase- and era-adjusted impact rating (runs added with the bat, runs saved with the ball), and the card shows the full breakdown.
 - **Auction:** a dramatic 3D reveal (spotlight, smoke, rotating pedestal, signature pose, floating stats) with an animated 2D fallback. The bid timer resets on every bid, then "going once, going twice", then a hammer-strike **SOLD!** Purse, squad and players remaining are always visible, along with an auction log. Synthesised sound effects, an optional auctioneer voice, and a mute toggle.
 - **Votes during the auction:** every human team can vote "Who's next?" (a category such as bowlers or forwards, or "any"); the host brings the next player of the most-voted category forward. **Skip player**: once every human team that could still bid has skipped, the player goes to the unsold list. Votes live in each player's own `members` record (no extra Firebase rules needed); logic in `src/engine/votes.js`. Both can be switched off under Auction rules.
 - **Verdict:** a leaderboard, a head-to-head breakdown, and shareable result links.
@@ -111,12 +111,12 @@ The script (`scripts/cricket/build-players.mjs`) works like this:
 3. It looks up **Wikidata** (CC0) by ESPNcricinfo id for each player's full name, date of birth and country.
 4. It derives each player's role from how they were actually used: batting position, overs per match, and stumpings for wicketkeepers.
 5. Status is **active** if the player appeared on or after `ACTIVE_SINCE` (2025-01-01), otherwise **retired**.
-6. It computes ratings:
-   - **Batting:** runs, average and strike rate, with average and strike rate as era indexes (100 = league average for the seasons played).
-   - **Bowling:** wickets, plus economy and strike rate as era indexes.
-   - Each is turned into a percentile against all regular batters or bowlers in the pool, with shrinkage for small samples.
-   - These combine into a role-weighted composite, and `OVR = 67 + 12 × (standard deviations above the role average)`: a FIFA-like bell curve where an average regular is about 67 and 90+ is reserved for the true greats. Prices and bot valuations use the player's rank within his role instead, so the auction economy does not depend on the display scale.
-   - Ratings use IPL plus T20Is between full members only, so associate fixtures don't inflate them.
+6. It computes ratings from **impact**, the way modern T20 analysts measure it:
+   - Every ball is compared with an average player in the same competition, season and **phase** (powerplay overs 1–6, middle 7–15, death 16–20), scaled for how high-scoring that particular match was (so a Dhaka turner and a Bengaluru road are judged fairly).
+   - **Batting runs added** = runs − expected runs − wicket value × (dismissals − expected dismissals). **Bowling runs saved** = expected runs conceded − runs conceded + wicket value × (wickets − expected wickets). A wicket costs 8 runs in the powerplay, 6.5 in the middle overs and 3.5 at the death.
+   - Batting and bowling = a per-100-balls rate (shrunk towards average for small samples) and the career total, as percentiles turned into normal scores, so the gap between a great and a very good player survives. All-rounders add runs added + saved per match, their stronger discipline and their weaker one.
+   - `OVR = 67 + 12 × (standard deviations above the role average)`: a FIFA-like bell curve where an average regular is about 67 and 90+ is reserved for the true greats (Bumrah, Warner, Rashid, Narine, Kohli, Buttler...). Prices and bot valuations use the player's rank within his role instead, so the auction economy does not depend on the display scale.
+   - Ratings use IPL plus T20Is between full members only, so associate fixtures don't inflate them. Average, strike rate, economy and wicket-rate era indexes are still shown on the card as context.
 7. It sets the base price from OVR (20 L up to 2 Cr at a 100 Cr purse; it scales with the purse).
 
 Hand-maintained inputs (they contain no stats):
@@ -176,14 +176,18 @@ To change a player's look:
 
 - **Data:** [transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets) (CC0, snapshot current to July 2026).
   - Run `npm run data:football` (`scripts/football/build-players.mjs`). It downloads about 53 MB of CSVs into `data-raw/football/`, which is git-ignored.
-  - It aggregates 1.9 million real player-match rows (minutes, goals, assists, cards) plus every game's score into about 2,600 players. They are players with real top-level careers.
+  - It aggregates 1.9 million real player-match rows (minutes, goals, assists, cards), every game's score and 656,000 market valuations into about 3,300 players: real top-level careers, high-value young players with real minutes, and every name in `data/football/stars.json` (the Guardian's 100 best male footballers of 2025, names only).
   - The dataset's player photo links are not used.
-- **Ratings (real stats only, market value never used):**
-  - Every stat is weighted by competition strength: Premier League 1.0, Champions League 1.12, Saudi Pro League 0.68, and so on. The table is in the script.
-  - Components: attacking (goals per 90 + total), creativity (assists per 90 + total), defending (team clean-sheet rate and goals conceded in his starts), winning (points per game) and experience (weighted minutes).
-  - Small samples are shrunk towards the position average.
-  - Sub-position sets the weights: holding midfielders lean on defending and winning; wingers and attacking midfielders on creating.
-  - OVR uses the same bell curve as cricket.
+- **Ratings (real numbers; percentiles within the position):**
+  - **Career:** every stat weighted by competition strength (Premier League 1.0, Champions League 1.12, Saudi Pro League 0.68, ... the table is in the script): attacking (goals per 90 + total), creativity (assists per 90 + total), defending (team clean sheets and goals conceded in his starts), winning (points per game), experience (weighted minutes). Sub-position sets the weights; small samples are shrunk towards the position average.
+  - **Peak:** the same per-90 measures over his best three consecutive seasons, so a prime counts and a late decline does not drag a great player down.
+  - **Market value:** his peak value, era-adjusted (each valuation divided by the 100th-highest valuation of that calendar year, mean of his two best years). It is the football world's own consensus on quality and covers what stats cannot see, above all for defenders and goalkeepers.
+  - **Pedigree:** Champions League minutes and international caps.
+  - Forwards and midfielders: 0.25 career + 0.30 peak + 0.35 value + 0.10 pedigree. Defenders and goalkeepers: 0.20 + 0.20 + 0.45 + 0.15. OVR uses the same bell curve as cricket.
+- **Legends:** about 150 all-time greats (Pelé, Maradona, Cruyff, Di Stéfano, Puskás, Beckenbauer, Maldini, Yashin, Zidane, Ronaldo...) are listed in `data/football/legends.json`; only the selection is hand-made.
+  - `scripts/football/legends.mjs` fetches their real numbers from **Wikidata** (CC0): club and international appearances and goals, major individual awards (Ballon d'Or, FIFA World Player, World Cup Golden Ball...), birth date, height and country, plus how many Wikipedia language editions have an article on them (global standing). The result is cached in `data-raw/football/legends-wikidata.json`; `--refresh-legends` re-fetches it.
+  - Legends are rated 84–99 among the legends of their position. Players who also appear in the 2012+ data (Messi, Cristiano Ronaldo, Buffon, Ramos, Modrić...) keep their record and get the higher of the two ratings plus an "All-time career" stats tab.
+  - The **Legends (before 2012)** era filter picks only them. Limits: Wikidata's records are incomplete for some (a few pre-1970 careers lack caps or full club totals) and no assists exist before 2012, so the match engine gives legends a typical assist rate for their position.
 - **Rules:** goalkeeper, defender, midfielder and forward; prices in € millions (default purse €200M); no overseas quota.
 - **The verdict:** auto-pick tries several formations (4-3-3, 4-4-2, 3-5-2...). Teams are scored on XI rating, attack, midfield, defence, goalkeeper and shape/balance.
 - **3D:** the same rigged human in football kit (shirt, shorts, socks, boots, keeper gloves) with a ball. Poses include shoot, dribble, pass, header, bicycle kick, knee slide, Siu jump, arms wide, free kick, keeper dive, keeper catch and tackle.

@@ -12,6 +12,14 @@
  *   - data/cricket/traits.json     3D character traits for famous players
  *   - data/cricket/overrides.json  corrections for country / role / status / name
  *
+ * Rating v2 - impact, the way modern T20 analysts measure it (IPL + T20Is between full members only):
+ *   batting runs added = runs - expected runs - wicket value x (dismissals - expected dismissals)
+ *   bowling runs saved = expected runs conceded - runs conceded + wicket value x (wickets - expected wickets)
+ *   "expected" = an average player in the same competition, season and phase (powerplay overs 1-6, middle 7-15,
+ *   death 16-20), scaled for how high-scoring each match was. A wicket costs 8 runs in the powerplay, 6.5 in the
+ *   middle overs and 3.5 at the death. Batting/bowling = per-100-balls rate (shrunk towards average for small
+ *   samples) + career total, as normal scores; all-rounders add both per match. OVR = 67 + 12 x SDs above the role average.
+ *
  * Output: public/data/cricket/players.json
  *
  * Usage:
@@ -107,6 +115,16 @@ function rec(id, name) {
 const SINK = { bf: 0, runs: 0, outs: 0, balls: 0, rc: 0, wk: 0 };
 function season(c, key) { if (!key) return SINK; return (c.bySeason[key] ||= { bf: 0, runs: 0, outs: 0, balls: 0, rc: 0, wk: 0, inn: 0, no: 0 }); }
 function lg(key) { return (league[key] ||= { bf: 0, runs: 0, outs: 0, balls: 0, rc: 0, wk: 0 }); }
+// phase-aware totals ("ipl:2024|0" = IPL 2024 powerplay): powerplay overs 1-6, middle 7-15, death 16-20
+const leaguePhase = {};
+const PHASE_SINK = { bf: 0, runs: 0, outs: 0, balls: 0, rc: 0, wk: 0, cbf: 0, cballs: 0 };
+const phaseOf = over => (over < 6 ? 0 : over < 15 ? 1 : 2);
+// cbf / cballs: balls weighted by how high-scoring that match was (sqrt of its runs per ball) - the conditions
+const blankPhase = () => ({ bf: 0, runs: 0, outs: 0, balls: 0, rc: 0, wk: 0, cbf: 0, cballs: 0 });
+function phaseRec(c, key) { if (!key || !c) return PHASE_SINK; return ((c.byPhase ||= {})[key] ||= blankPhase()); }
+function lgPhase(key) { if (!key) return PHASE_SINK; return (leaguePhase[key] ||= blankPhase()); }
+/** Runs a wicket costs the batting side, by phase (an early wicket costs far more than one at the death). */
+export const WICKET_VALUE = [8, 6.5, 3.5];
 
 const NOT_OUT_KINDS = new Set(['retired hurt', 'retired not out']);
 const BOWLER_KINDS = new Set(['bowled', 'caught', 'caught and bowled', 'lbw', 'stumped', 'hit wicket']);
@@ -129,6 +147,10 @@ function processMatch(m, comp) {
     for (const n of list) { teamOf[n] = team; appeared.add(n); }
   }
   const innings = (m.innings || []).filter(i => !i.super_over);
+  // match conditions: a Dhaka turner and a Bengaluru road are not the same game
+  let mRuns = 0, mBalls = 0;
+  for (const inn of innings) for (const o of inn.overs || []) for (const d of o.deliveries) { mRuns += d.runs.total; if (!d.extras?.wides && !d.extras?.noballs) mBalls++; }
+  const cond = mBalls ? Math.sqrt(mRuns / mBalls) : 1.14;
   // also count anybody who featured in a delivery
   for (const inn of innings) for (const o of inn.overs || []) for (const d of o.deliveries) {
     for (const n of [d.batter, d.non_striker, d.bowler]) if (n) { appeared.add(n); teamOf[n] ||= inn.team; }
@@ -139,6 +161,7 @@ function processMatch(m, comp) {
     const id = idOf(n); if (!id) continue;
     const c = rec(id, n).comps[comp];
     c.m++;
+    if (elite) c.eliteM = (c.eliteM || 0) + 1;
     c.seasons.add(+year);
     if (!c.first || date < c.first) c.first = date;
     if (!c.last || date > c.last) c.last = date;
@@ -154,6 +177,8 @@ function processMatch(m, comp) {
     const arrive = n => { if (n && !bat[n]) { bat[n] = { runs: 0, bf: 0, out: false }; order.push(n); } };
     for (const o of inn.overs || []) {
       const overBowl = { bowlers: new Set(), legal: 0, rc: 0 };
+      const pkey = skey ? `${skey}|${phaseOf(o.over)}` : null;
+      const LP = lgPhase(pkey);
       for (const d of o.deliveries) {
         arrive(d.batter); arrive(d.non_striker);
         const ex = d.extras || {};
@@ -164,12 +189,13 @@ function processMatch(m, comp) {
         // batter
         const b = bat[d.batter];
         const cb = P(d.batter);
+        const pb = phaseRec(cb, pkey);
         if (!wide) {
           b.bf++;
-          L.bf++;
+          L.bf++; LP.bf++; pb.bf++; LP.cbf += cond; pb.cbf += cond;
           if (cb) { cb.bf++; season(cb, skey).bf++; }
         }
-        b.runs += rb; L.runs += rb;
+        b.runs += rb; L.runs += rb; LP.runs += rb; pb.runs += rb;
         if (cb) {
           cb.runs += rb; season(cb, skey).runs += rb;
           if (rb === 4 && !d.runs.non_boundary) cb.b4++;
@@ -177,10 +203,12 @@ function processMatch(m, comp) {
         }
         // bowler
         const cw = P(d.bowler);
+        const pw = phaseRec(cw, pkey);
         const bw = (bowl[d.bowler] ||= { runs: 0, wk: 0 });
         bw.runs += conceded;
         overBowl.bowlers.add(d.bowler); overBowl.rc += conceded; if (legal) overBowl.legal++;
-        L.rc += conceded; if (legal) L.balls++;
+        L.rc += conceded; LP.rc += conceded; pw.rc += conceded;
+        if (legal) { L.balls++; LP.balls++; pw.balls++; LP.cballs += cond; pw.cballs += cond; }
         if (cw) {
           cw.rc += conceded; season(cw, skey).rc += conceded;
           if (legal) { cw.balls++; season(cw, skey).balls++; if (conceded === 0) cw.dots++; }
@@ -190,11 +218,11 @@ function processMatch(m, comp) {
           const kind = w.kind;
           if (!NOT_OUT_KINDS.has(kind)) {
             bat[w.player_out].out = true;
-            L.outs++;
-            const co = P(w.player_out); if (co) season(co, skey).outs++;
+            L.outs++; LP.outs++;
+            const co = P(w.player_out); if (co) { season(co, skey).outs++; phaseRec(co, pkey).outs++; }
           }
           if (BOWLER_KINDS.has(kind)) {
-            bw.wk++; L.wk++;
+            bw.wk++; L.wk++; LP.wk++; pw.wk++;
             if (cw) { cw.wk++; season(cw, skey).wk++; }
           }
           const fielders = (w.fielders || []).filter(f => f.name && !f.substitute);
@@ -323,6 +351,20 @@ function compStats(c) {
   };
 }
 
+/** Percentile (0-100) -> normal score in standard deviations (inverse normal CDF, Acklam's approximation). */
+function nz(pct) {
+  const p = Math.min(0.998, Math.max(0.002, pct / 100));
+  const a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+  const b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+  const c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+  const d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  const lo = 0.02425;
+  if (p < lo) { const q = Math.sqrt(-2 * Math.log(p)); return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  if (p > 1 - lo) { const q = Math.sqrt(-2 * Math.log(1 - p)); return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+  const q = p - 0.5, r = q * q;
+  return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+
 function percentileFn(values) {
   const sorted = [...values].sort((a, b) => a - b);
   return v => {
@@ -391,7 +433,23 @@ async function main() {
     const econIdx = 100 * (expRc + 120 * rcpb) / (el.rc + 120 * rcpb);
     const wsrIdx = 100 * (el.wk + 3) / (expWk + 3);
     p.all = all; p.el = el;
+    // ---- impact: runs added (bat) / saved (ball) against an average player in the same season AND phase.
+    // A wicket is charged at what it costs in that phase, so a powerplay opener and a death hitter are judged fairly.
+    let batRA = 0, bowlRS = 0;
+    for (const c of [A, B]) for (const [k, s] of Object.entries(c.byPhase || {})) {
+      const L = leaguePhase[k]; if (!L?.bf || !L.balls) continue;
+      const wv = WICKET_VALUE[+k.split('|')[1]];
+      // expected runs scale with the conditions of the matches he actually played in
+      const cBat = s.bf ? (s.cbf / s.bf) / (L.cbf / L.bf) : 1, cBowl = s.balls ? (s.cballs / s.balls) / (L.cballs / L.balls) : 1;
+      batRA += (s.runs - s.bf * (L.runs / L.bf) * cBat) - wv * (s.outs - s.bf * (L.outs / L.bf));
+      bowlRS += (s.balls * (L.rc / L.balls) * cBowl - s.rc) + wv * (s.wk - s.balls * (L.wk / L.balls));
+    }
+    const eliteM = (A.eliteM || 0) + (B.eliteM || 0);
+    if (process.env.DEBUG_PLAYER && p.sheetName === process.env.DEBUG_PLAYER) console.log(p.sheetName, JSON.stringify({ A: A.byPhase, B: B.byPhase }).slice(0, 3000));
     p.metrics = { srIdx, avgIdx, econIdx, wsrIdx, runs: el.runs, wk: el.wk,
+      batRA, bowlRS,
+      batRA100: (100 * batRA) / (el.bf + 300), bowlRS100: (100 * bowlRS) / (el.balls + 360), // shrunk towards average
+      impactPm: (batRA + bowlRS) / (eliteM + 8), eliteM,
       catchPm: all.m ? (all.ct + all.ro * 0.5) / all.m : 0,
       keepPm: all.m ? (all.ct + all.st * 1.5) / all.m : 0 };
     p.avgPos = all.posN ? all.posSum / all.posN : 11;
@@ -412,6 +470,7 @@ async function main() {
   const bowlRef = pool.filter(p => p.el.balls >= 180);
   const fieldRef = pool.filter(p => p.all.m >= 15 && !p.roleFlags.isKeeper);
   const keepRef = pool.filter(p => p.roleFlags.isKeeper && p.all.m >= 10);
+  const impactRef = pool.filter(p => p.metrics.eliteM >= 15);
   const pct = {
     runs: percentileFn(batRef.map(p => p.metrics.runs)),
     avgIdx: percentileFn(batRef.map(p => p.metrics.avgIdx)),
@@ -419,6 +478,9 @@ async function main() {
     wk: percentileFn(bowlRef.map(p => p.metrics.wk)),
     econIdx: percentileFn(bowlRef.map(p => p.metrics.econIdx)),
     wsrIdx: percentileFn(bowlRef.map(p => p.metrics.wsrIdx)),
+    batRA: percentileFn(batRef.map(p => p.metrics.batRA)), batRA100: percentileFn(batRef.map(p => p.metrics.batRA100)),
+    bowlRS: percentileFn(bowlRef.map(p => p.metrics.bowlRS)), bowlRS100: percentileFn(bowlRef.map(p => p.metrics.bowlRS100)),
+    impactPm: percentileFn(impactRef.map(p => p.metrics.impactPm)),
     catchPm: percentileFn(fieldRef.map(p => p.metrics.catchPm)),
     keepPm: percentileFn(keepRef.map(p => p.metrics.keepPm)),
   };
@@ -428,10 +490,13 @@ async function main() {
     const m = p.metrics;
     const batConf = 0.55 + 0.45 * Math.min(1, p.el.bf / 600);
     const bowlConf = 0.55 + 0.45 * Math.min(1, p.el.balls / 720);
-    const bp = { runs: pct.runs(m.runs), avg: pct.avgIdx(m.avgIdx), sr: pct.srIdx(m.srIdx) };
-    const wp = { wk: pct.wk(m.wk), econ: pct.econIdx(m.econIdx), wsr: pct.wsrIdx(m.wsrIdx) };
-    const batting = (0.3 * bp.runs + 0.3 * bp.avg + 0.4 * bp.sr) * batConf;
-    const bowling = (0.3 * wp.wk + 0.4 * wp.econ + 0.3 * wp.wsr) * bowlConf * (p.el.balls >= 30 ? 1 : p.el.balls / 30);
+    // context percentiles (shown on the card): raw volume, average, strike rate, economy, wicket rate vs era
+    const bp = { runs: pct.runs(m.runs), avg: pct.avgIdx(m.avgIdx), sr: pct.srIdx(m.srIdx), ra: pct.batRA(m.batRA), ra100: pct.batRA100(m.batRA100) };
+    const wp = { wk: pct.wk(m.wk), econ: pct.econIdx(m.econIdx), wsr: pct.wsrIdx(m.wsrIdx), rs: pct.bowlRS(m.bowlRS), rs100: pct.bowlRS100(m.bowlRS100) };
+    // the rating itself: phase- and era-adjusted impact - how good per ball (60%) and how much in total (40%)
+    const batting = (0.5 * bp.ra100 + 0.5 * bp.ra) * batConf;
+    const bowling = (0.5 * wp.rs100 + 0.5 * wp.rs) * bowlConf * (p.el.balls >= 30 ? 1 : p.el.balls / 30);
+    const impact = m.eliteM >= 5 ? pct.impactPm(m.impactPm) : 30;
     const fielding = p.all.m >= 5 ? pct.catchPm(m.catchPm) : 30;
     const f = p.roleFlags;
     const keeping = f.isKeeper ? pct.keepPm(m.keepPm) : 0;
@@ -446,12 +511,17 @@ async function main() {
     else auto = 'BAT';
     const ov = overrides[p.id] || overrides[p.sheetName] || {};
     const role = ov.role || auto;
+    // Composite on a normal-score scale (percentile -> standard deviations), so the gap between a great and a
+    // very good player survives instead of everybody elite piling up at the 97th-100th percentile.
+    const batZ = 0.5 * nz(bp.ra100) + 0.5 * nz(bp.ra);
+    const bowlZ = 0.5 * nz(wp.rs100) + 0.5 * nz(wp.rs);
     let composite;
-    if (role === 'BAT') composite = 0.9 * batting + 0.1 * fielding;
-    else if (role === 'WK') composite = 0.8 * batting + 0.2 * keeping;
-    else if (role === 'BOWL') composite = 0.9 * bowling + 0.1 * fielding;
-    else composite = 0.42 * batting + 0.42 * bowling + 0.16 * Math.min(batting, bowling) + 0.05 * fielding;
-    p._comp = { batting, bowling, fielding, keeping, composite, bp, wp, batConf, bowlConf, role, ov };
+    if (role === 'BAT') composite = 0.9 * batZ + 0.1 * nz(fielding);
+    else if (role === 'WK') composite = 0.8 * batZ + 0.2 * nz(keeping);
+    else if (role === 'BOWL') composite = 0.9 * bowlZ + 0.1 * nz(fielding);
+    // all-rounders: runs added + saved per match, then the stronger and the weaker discipline
+    else composite = 0.3 * nz(impact) + 0.5 * Math.max(batZ, bowlZ) + 0.2 * Math.min(batZ, bowlZ);
+    p._comp = { batting, bowling, fielding, keeping, composite, impact, bp, wp, batConf, bowlConf, role, ov };
   }
 
   // Overall rating: composite mapped onto 30..99 through its rank among established players,
@@ -511,13 +581,17 @@ async function main() {
       rating: {
         batting: Math.round(c.batting), bowling: Math.round(c.bowling),
         fielding: Math.round(c.fielding), keeping: Math.round(c.keeping),
-        composite: r1(c.composite), rolePct: Math.round(ovrPct(c.composite, c.role)),
+        composite: r2(c.composite), rolePct: Math.round(ovrPct(c.composite, c.role)),
         detail: {
           runsPct: Math.round(c.bp.runs), avgPct: Math.round(c.bp.avg), srPct: Math.round(c.bp.sr),
           wkPct: Math.round(c.wp.wk), econPct: Math.round(c.wp.econ), wsrPct: Math.round(c.wp.wsr),
           srIdx: Math.round(p.metrics.srIdx), avgIdx: Math.round(p.metrics.avgIdx),
           econIdx: Math.round(p.metrics.econIdx), wsrIdx: Math.round(p.metrics.wsrIdx),
           batConf: r2(c.batConf), bowlConf: r2(c.bowlConf), avgPos: r1(p.avgPos),
+          batRA: Math.round(p.metrics.batRA), batRA100: r1((100 * p.metrics.batRA) / Math.max(1, p.el.bf)),
+          bowlRS: Math.round(p.metrics.bowlRS), bowlRS100: r1((100 * p.metrics.bowlRS) / Math.max(1, p.el.balls)),
+          raPct: Math.round(c.bp.ra), ra100Pct: Math.round(c.bp.ra100), rsPct: Math.round(c.wp.rs), rs100Pct: Math.round(c.wp.rs100),
+          impactPm: r1(p.metrics.impactPm), impactPct: Math.round(c.impact), eliteM: p.metrics.eliteM,
         },
       },
       stats: { ipl, t20i },

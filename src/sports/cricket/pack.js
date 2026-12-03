@@ -202,28 +202,33 @@ const cricket = {
   ratingBreakdown(p) {
     const r = p.rating, d = r.detail;
     const comps = {
-      BAT: [['Batting', r.batting, 0.9], ['Fielding', r.fielding, 0.1]],
-      WK: [['Batting', r.batting, 0.8], ['Keeping', r.keeping, 0.2]],
-      BOWL: [['Bowling', r.bowling, 0.9], ['Fielding', r.fielding, 0.1]],
-      AR: [['Batting', r.batting, 0.42], ['Bowling', r.bowling, 0.42], ['Balance bonus (weaker skill)', Math.min(r.batting, r.bowling), 0.16], ['Fielding', r.fielding, 0.05]],
+      BAT: [['Batting impact', r.batting, 0.9], ['Fielding', r.fielding, 0.1]],
+      WK: [['Batting impact', r.batting, 0.8], ['Keeping', r.keeping, 0.2]],
+      BOWL: [['Bowling impact', r.bowling, 0.9], ['Fielding', r.fielding, 0.1]],
+      AR: [['Runs added + saved per match', d.impactPct ?? 50, 0.3], ['Stronger discipline', Math.max(r.batting, r.bowling), 0.5], ['Weaker discipline', Math.min(r.batting, r.bowling), 0.2]],
     }[p.role];
+    const signed = v => (v == null ? '—' : `${v > 0 ? '+' : ''}${v}`);
     return {
       components: comps.map(([label, value, weight]) => ({ label, value, weight })),
       composite: r.composite,
       rolePct: r.rolePct,
       inputs: [
         { group: 'Batting', items: [
-          ['Runs (volume) percentile', d.runsPct], ['Average vs era (index ' + d.avgIdx + ') percentile', d.avgPct],
-          ['Strike rate vs era (index ' + d.srIdx + ') percentile', d.srPct], ['Sample-size factor', d.batConf],
-        ], formula: '(0.30 x runs + 0.30 x average + 0.40 x strike rate) x sample factor' },
+          ['Runs added vs an average batter (career)', `${signed(d.batRA)} runs (${d.raPct ?? '—'}th pct)`],
+          ['Runs added per 100 balls', `${signed(d.batRA100)} (${d.ra100Pct ?? '—'}th pct)`],
+          ['Strike rate / average vs era (index)', `${d.srIdx} / ${d.avgIdx}`], ['Usual batting position', d.avgPos],
+        ], formula: 'Batting = 0.5 x per-100-balls percentile + 0.5 x career-total percentile (x sample-size factor on the card)' },
         { group: 'Bowling', items: [
-          ['Wickets (volume) percentile', d.wkPct], ['Economy vs era (index ' + d.econIdx + ') percentile', d.econPct],
-          ['Wicket rate vs era (index ' + d.wsrIdx + ') percentile', d.wsrPct], ['Sample-size factor', d.bowlConf],
-        ], formula: '(0.30 x wickets + 0.40 x economy + 0.30 x strike rate) x sample factor' },
+          ['Runs saved vs an average bowler (career)', `${signed(d.bowlRS)} runs (${d.rsPct ?? '—'}th pct)`],
+          ['Runs saved per 100 balls', `${signed(d.bowlRS100)} (${d.rs100Pct ?? '—'}th pct)`],
+          ['Economy / wicket rate vs era (index)', `${d.econIdx} / ${d.wsrIdx}`],
+          ['Runs added + saved per match', `${signed(d.impactPm)} (${d.eliteM ?? 0} matches)`],
+        ], formula: 'Bowling = 0.5 x per-100-balls percentile + 0.5 x career-total percentile' },
       ],
-      note: 'Percentiles compare this player with every regular batter / bowler in the pool (IPL + T20Is between full members). ' +
-        'Era index: 100 = league average for the seasons he played, so 2008 and 2026 numbers are judged fairly. ' +
-        'OVR = 67 + 12 x (standard deviations above the average for his role): a bell curve, so 90+ is reserved for the true greats.',
+      note: 'Impact compares every ball with an average player in the same competition, season and phase (powerplay, middle overs, death), ' +
+        'scaled for how high-scoring that match was. A wicket is worth 8 runs in the powerplay, 6.5 in the middle overs and 3.5 at the death. ' +
+        'Only IPL and T20Is between full members count. The composite is in standard deviations (percentiles turned into normal scores, so ' +
+        'the gap between a great and a very good player is kept). OVR = 67 + 12 x SDs above the average for his role: 90+ is for the true greats.',
     };
   },
   roleShort: key => ROLES.find(r => r.key === key)?.key || key,

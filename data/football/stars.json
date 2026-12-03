@@ -1,0 +1,405 @@
+{
+ "_comment": "Current stars that must be in the football pool even with few minutes in the data (the Guardian 100 best male footballers 2025 - names only, the ranking is not used). tmId = transfermarkt-datasets player_id.",
+ "stars": [
+  {
+   "name": "Ousmane Dembélé",
+   "tmId": "288230"
+  },
+  {
+   "name": "Lamine Yamal",
+   "tmId": "937958"
+  },
+  {
+   "name": "Vitinha",
+   "tmId": "487469"
+  },
+  {
+   "name": "Kylian Mbappé",
+   "tmId": "342229"
+  },
+  {
+   "name": "Harry Kane",
+   "tmId": "132098"
+  },
+  {
+   "name": "Erling Haaland",
+   "tmId": "418560"
+  },
+  {
+   "name": "Achraf Hakimi",
+   "tmId": "398073"
+  },
+  {
+   "name": "Raphinha",
+   "tmId": "411295"
+  },
+  {
+   "name": "Mohamed Salah",
+   "tmId": "148455"
+  },
+  {
+   "name": "Pedri",
+   "tmId": "683840"
+  },
+  {
+   "name": "Nuno Mendes",
+   "tmId": "616341"
+  },
+  {
+   "name": "Cole Palmer",
+   "tmId": "568177"
+  },
+  {
+   "name": "Gianluigi Donnarumma",
+   "tmId": "315858"
+  },
+  {
+   "name": "Khvicha Kvaratskhelia",
+   "tmId": "502670"
+  },
+  {
+   "name": "Declan Rice",
+   "tmId": "357662"
+  },
+  {
+   "name": "Désiré Doué",
+   "tmId": "914562"
+  },
+  {
+   "name": "João Neves",
+   "tmId": "670681"
+  },
+  {
+   "name": "Jude Bellingham",
+   "tmId": "581678"
+  },
+  {
+   "name": "Scott McTominay",
+   "tmId": "315969"
+  },
+  {
+   "name": "Lautaro Martínez",
+   "tmId": "406625"
+  },
+  {
+   "name": "Michael Olise",
+   "tmId": "566723"
+  },
+  {
+   "name": "Vinícius Júnior",
+   "tmId": "371998"
+  },
+  {
+   "name": "Virgil van Dijk",
+   "tmId": "139208"
+  },
+  {
+   "name": "Robert Lewandowski",
+   "tmId": "38253"
+  },
+  {
+   "name": "Julián Álvarez",
+   "tmId": "576024"
+  },
+  {
+   "name": "Bukayo Saka",
+   "tmId": "433177"
+  },
+  {
+   "name": "Fabián Ruiz",
+   "tmId": "350219"
+  },
+  {
+   "name": "Viktor Gyökeres",
+   "tmId": "325443"
+  },
+  {
+   "name": "Gabriel Magalhães",
+   "tmId": "435338"
+  },
+  {
+   "name": "Thibaut Courtois",
+   "tmId": "108390"
+  },
+  {
+   "name": "Luis Díaz",
+   "tmId": "480692"
+  },
+  {
+   "name": "Moisés Caicedo",
+   "tmId": "687626"
+  },
+  {
+   "name": "William Saliba",
+   "tmId": "495666"
+  },
+  {
+   "name": "Lionel Messi",
+   "tmId": "28003"
+  },
+  {
+   "name": "Alexis Mac Allister",
+   "tmId": "534033"
+  },
+  {
+   "name": "Florian Wirtz",
+   "tmId": "598577"
+  },
+  {
+   "name": "Federico Valverde",
+   "tmId": "369081"
+  },
+  {
+   "name": "Dominik Szoboszlai",
+   "tmId": "451276"
+  },
+  {
+   "name": "Serhou Guirassy",
+   "tmId": "270541"
+  },
+  {
+   "name": "Denzel Dumfries",
+   "tmId": "321528"
+  },
+  {
+   "name": "Ryan Gravenberch",
+   "tmId": "478573"
+  },
+  {
+   "name": "Marquinhos",
+   "tmId": "181767"
+  },
+  {
+   "name": "Jamal Musiala",
+   "tmId": "580195"
+  },
+  {
+   "name": "Willian Pacho",
+   "tmId": "661171"
+  },
+  {
+   "name": "Martin Ødegaard",
+   "tmId": "316264"
+  },
+  {
+   "name": "Victor Osimhen",
+   "tmId": "401923"
+  },
+  {
+   "name": "Enzo Fernández",
+   "tmId": "648195"
+  },
+  {
+   "name": "Alexander Isak",
+   "tmId": "349066"
+  },
+  {
+   "name": "Alisson",
+   "tmId": "105470"
+  },
+  {
+   "name": "Joshua Kimmich",
+   "tmId": "161056"
+  },
+  {
+   "name": "Cristiano Ronaldo",
+   "tmId": "8198"
+  },
+  {
+   "name": "Hakan Çalhanoğlu",
+   "tmId": "126414"
+  },
+  {
+   "name": "Bradley Barcola",
+   "tmId": "708265"
+  },
+  {
+   "name": "Alessandro Bastoni",
+   "tmId": "315853"
+  },
+  {
+   "name": "Bruno Fernandes",
+   "tmId": "240306"
+  },
+  {
+   "name": "Eberechi Eze",
+   "tmId": "479999"
+  },
+  {
+   "name": "Nico Williams",
+   "tmId": "709187"
+  },
+  {
+   "name": "David Raya",
+   "tmId": "262749"
+  },
+  {
+   "name": "Estêvão",
+   "tmId": "1056993"
+  },
+  {
+   "name": "Frenkie de Jong",
+   "tmId": "326330"
+  },
+  {
+   "name": "Phil Foden",
+   "tmId": "406635"
+  },
+  {
+   "name": "Nicolò Barella",
+   "tmId": "255942"
+  },
+  {
+   "name": "Marc Cucurella",
+   "tmId": "284857"
+  },
+  {
+   "name": "Yann Sommer",
+   "tmId": "42205"
+  },
+  {
+   "name": "Marcus Thuram",
+   "tmId": "318528"
+  },
+  {
+   "name": "Fermín López",
+   "tmId": "636703"
+  },
+  {
+   "name": "Hugo Ekitiké",
+   "tmId": "709726"
+  },
+  {
+   "name": "Pau Cubarsí",
+   "tmId": "962110"
+  },
+  {
+   "name": "Bruno Guimarães",
+   "tmId": "520624"
+  },
+  {
+   "name": "Martín Zubimendi",
+   "tmId": "423440"
+  },
+  {
+   "name": "Arda Güler",
+   "tmId": "861410"
+  },
+  {
+   "name": "Bernardo Silva",
+   "tmId": "241641"
+  },
+  {
+   "name": "Kevin De Bruyne",
+   "tmId": "88755"
+  },
+  {
+   "name": "Rodri",
+   "tmId": "357565"
+  },
+  {
+   "name": "Jérémy Doku",
+   "tmId": "486049"
+  },
+  {
+   "name": "João Pedro",
+   "tmId": "626724"
+  },
+  {
+   "name": "Bryan Mbeumo",
+   "tmId": "413039"
+  },
+  {
+   "name": "Emiliano Martínez",
+   "tmId": "111873"
+  },
+  {
+   "name": "Tijjani Reijnders",
+   "tmId": "460939"
+  },
+  {
+   "name": "Jules Koundé",
+   "tmId": "411975"
+  },
+  {
+   "name": "Mikel Oyarzabal",
+   "tmId": "351478"
+  },
+  {
+   "name": "Nick Woltemade",
+   "tmId": "455661"
+  },
+  {
+   "name": "André-Frank Zambo Anguissa",
+   "tmId": "354361"
+  },
+  {
+   "name": "Rúben Dias",
+   "tmId": "258004"
+  },
+  {
+   "name": "Álex Grimaldo",
+   "tmId": "193082"
+  },
+  {
+   "name": "Nico Paz",
+   "tmId": "948294"
+  },
+  {
+   "name": "Giorgian de Arrascaeta",
+   "tmId": "248410"
+  },
+  {
+   "name": "Antoine Semenyo",
+   "tmId": "583255"
+  },
+  {
+   "name": "Kenan Yıldız",
+   "tmId": "845654"
+  },
+  {
+   "name": "Mikel Merino",
+   "tmId": "338424"
+  },
+  {
+   "name": "Rafael Leão",
+   "tmId": "357164"
+  },
+  {
+   "name": "Dean Huijsen",
+   "tmId": "890290"
+  },
+  {
+   "name": "Joško Gvardiol",
+   "tmId": "475959"
+  },
+  {
+   "name": "Manuel Neuer",
+   "tmId": "17259"
+  },
+  {
+   "name": "Mason Greenwood",
+   "tmId": "532826"
+  },
+  {
+   "name": "Micky van de Ven",
+   "tmId": "557459"
+  },
+  {
+   "name": "Antony",
+   "tmId": "602105"
+  },
+  {
+   "name": "Trent Alexander-Arnold",
+   "tmId": "314353"
+  },
+  {
+   "name": "Federico Dimarco",
+   "tmId": "198116"
+  },
+  {
+   "name": "Antoine Griezmann",
+   "tmId": "125781"
+  }
+ ]
+}

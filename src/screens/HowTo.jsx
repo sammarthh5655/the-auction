@@ -38,8 +38,10 @@ export default function HowTo({ pack }) {
         </div>
         <div className="panel">
           <h3>Ratings</h3>
-          Every rating comes from real ball-by-ball data (Cricsheet). Batting compares runs, era-adjusted average and era-adjusted strike rate against every regular batter in the pool;
-          bowling does the same with wickets, economy and strike rate. Small samples are shrunk towards average. Open any player card and tap <b>Rating breakdown</b> to see the maths.
+          {pack.id === 'football'
+            ? <>Every rating comes from real data. A player's career since 2012 (goals, assists, clean sheets and wins, weighted by how strong each competition is), his best three seasons, his peak market value (adjusted for the year, so 2014 and 2025 prices compare) and his Champions League and international experience. The all-time legends are rated from their real career records and awards on Wikidata.</>
+            : <>Every rating comes from real ball-by-ball data (Cricsheet). Each ball is compared with an average player in the same season and phase (powerplay, middle overs, death): batters earn runs added, bowlers earn runs saved, and a wicket is worth more early than at the death.</>}
+          {' '}Small samples are shrunk towards average. Open any player card and tap <b>Rating breakdown</b> to see the maths.
         </div>
         <div className="center"><Button variant="primary" size="big" onClick={() => go('/')}>Let's go</Button></div>
       </div>

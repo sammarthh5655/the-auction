@@ -16,8 +16,9 @@ const pickW = (rng, items, w) => {
 };
 const pick = (rng, arr) => arr[Math.floor(rng() * arr.length)];
 const catS = (side, k) => side.ev.cats.find(c => c.key === k)?.score ?? 50;
-const g90 = p => p.rating?.detail?.g90 ?? p.stats?.career?.g90 ?? 0;
-const a90 = p => p.rating?.detail?.a90 ?? 0;
+const g90 = p => p.rating?.detail?.g90 ?? p.stats?.career?.g90 ?? p.stats?.alltime?.gpg ?? 0;
+// assists were not recorded for the pre-2012 legends: they get a typical rate for their position
+const a90 = p => p.rating?.detail?.a90 ?? (p.legend ? ({ FWD: 0.15, MID: 0.16, DEF: 0.06, GK: 0 })[p.role] ?? 0 : 0);
 const yellowRate = p => { const c = p.stats?.career; return c?.apps ? clamp((c.yellow || 0) / c.apps, 0.02, 0.4) : 0.12; };
 const fill = (s, v) => s.replace(/\{(\w)\}/g, (_, k) => v[k] ?? '');
 

@@ -15,6 +15,7 @@ const ROLES = [
 const n = v => (v === null || v === undefined ? '—' : typeof v === 'number' ? v.toLocaleString('en-GB') : v);
 const pct = v => (v === null || v === undefined ? '—' : `${v}%`);
 const money = v => (!v ? '—' : v >= 1e6 ? `€${(v / 1e6).toFixed(v >= 1e7 ? 0 : 1)}M` : `€${Math.round(v / 1e3)}K`);
+const awardCount = a => Object.values(a?.awards || {}).reduce((s, v) => s + v, 0);
 
 // ---------------------------------------------------------------- lineup evaluation (formation aware)
 const top = (vals, w) => { const v = vals.slice().sort((a, b) => b - a); return sum(w.map((x, i) => x * (v[i] || 0))) / sum(w); };
@@ -80,9 +81,9 @@ const football = {
   emoji: '⚽',
   available: true,
   tagline: 'Club transfer auction - real stats from Europe\'s top leagues',
-  homeBlurb: 'Real players from Europe\'s top leagues since 2012, rated from 1.9 million real match appearances.',
+  homeBlurb: 'Real players from Europe\'s top leagues since 2012 plus the all-time greats, rated from real match data, market values and career records.',
   dataUrl: 'data/football/players.json',
-  sourceNote: 'Source: transfermarkt-datasets (CC0) - real appearances, minutes, goals, assists and match results since 2012.',
+  sourceNote: 'Sources: transfermarkt-datasets (CC0) - appearances, minutes, goals, assists, results and market values since 2012; Wikidata (CC0) - career records and awards of the legends.',
   domestic: null, // no overseas quota in football: everyone is eligible
   labels: { domestic: 'Home-grown', overseas: 'Foreign', league: 'League', lineup: 'Starting XI', squad: 'Squad', retired: 'Retired / legend', team: 'club' },
   currency: { symbol: '€', big: 'M', small: 'K', bigFactor: 1000 },
@@ -90,6 +91,7 @@ const football = {
   roles: ROLES,
   lineupSize: 11,
   eras: [
+    { key: 'e0', label: 'Legends (before 2012)', from: 1900, to: 2011 },
     { key: 'e1', label: '2012-2015', from: 2012, to: 2015 },
     { key: 'e2', label: '2016-2019', from: 2016, to: 2019 },
     { key: 'e3', label: '2020-2023', from: 2020, to: 2023 },
@@ -123,6 +125,12 @@ const football = {
 
   keyStats(p) {
     const s = p.stats.career;
+    if (p.legend && !p.stats.big5 && !p.stats.cl) {
+      const a = p.stats.alltime || {};
+      return p.role === 'GK' || p.role === 'DEF'
+        ? [{ label: 'Club apps', value: n(a.apps) }, { label: 'Caps', value: n(a.caps) }, { label: 'Major awards', value: n(awardCount(a)) }, { label: 'Career', value: a.span || '—' }]
+        : [{ label: 'Club goals', value: n(a.goals) }, { label: 'Goals/game', value: a.gpg ?? '—' }, { label: 'Caps', value: n(a.caps) }, { label: 'Intl goals', value: n(a.intlGoals) }];
+    }
     if (p.role === 'GK') return [{ label: 'Clean sheets', value: n(s.cleanSheets) }, { label: 'Conceded/gm', value: s.concededPerStart ?? '—' }, { label: 'Apps', value: n(s.apps) }, { label: 'Win %', value: pct(s.winPct) }];
     if (p.role === 'DEF') return [{ label: 'Apps', value: n(s.apps) }, { label: 'Clean sheets', value: n(s.cleanSheets) }, { label: 'Goals', value: n(s.goals) }, { label: 'Win %', value: pct(s.winPct) }];
     if (p.role === 'MID') return [{ label: 'Assists', value: n(s.assists) }, { label: 'Goals', value: n(s.goals) }, { label: 'Apps', value: n(s.apps) }, { label: 'Win %', value: pct(s.winPct) }];
@@ -130,6 +138,17 @@ const football = {
   },
   revealStats(p) {
     const s = p.stats.career;
+    if (p.legend && p.stats.alltime) {
+      const a = p.stats.alltime;
+      const out = [{ label: 'Club appearances', value: n(a.apps) }];
+      if (p.role !== 'GK') out.push({ label: 'Club goals', value: n(a.goals) });
+      out.push({ label: 'Caps', value: n(a.caps) });
+      if (p.role === 'FWD' || p.role === 'MID') out.push({ label: 'International goals', value: n(a.intlGoals) });
+      const top = Object.entries(a.awards || {}).sort((x, y) => y[1] - x[1])[0];
+      if (top) out.push({ label: top[0], value: `${top[1]}x` });
+      out.push({ label: 'Career', value: a.span || '—' });
+      return out.slice(0, 6);
+    }
     const out = [{ label: 'Appearances', value: n(s.apps) }];
     if (p.role === 'GK') out.push({ label: 'Clean sheets', value: n(s.cleanSheets) }, { label: 'Conceded / game', value: s.concededPerStart ?? '—' });
     else out.push({ label: 'Goals', value: n(s.goals) }, { label: 'Assists', value: n(s.assists) });
@@ -142,7 +161,18 @@ const football = {
   detailSections(p) {
     const c = p.stats.career;
     const block = (title, s) => s && { title, rows: [['Appearances', n(s.apps)], ['Minutes', n(s.min)], ['Goals', n(s.goals)], ['Assists', n(s.assists)], ['G+A per 90', s.ga90 ?? '—']] };
+    const a = p.stats.alltime;
+    const legendSec = a && {
+      title: 'All-time career',
+      groups: [
+        { title: 'Clubs', rows: [['Club appearances', n(a.apps)], ['Club goals', n(a.goals)], ['Goals per game', a.gpg ?? '—'], ['Career', a.span || '—'], ['Main clubs', (a.clubs || []).slice(0, 3).join(', ') || '—']] },
+        { title: 'International', rows: [['Team', a.nationalTeam || '—'], ['Caps', n(a.caps)], ['Goals', n(a.intlGoals)]] },
+        { title: 'Major awards', rows: Object.keys(a.awards || {}).length ? Object.entries(a.awards).sort((x, y) => y[1] - x[1]).map(([k, v]) => [k, `${v}x`]) : [['None recorded', '—']] },
+      ],
+    };
+    if (p.legend && !p.stats.big5 && !p.stats.cl) return [legendSec];
     return [
+      ...(legendSec ? [legendSec] : []),
       {
         title: 'Career (since 2012)',
         groups: [
@@ -155,7 +185,50 @@ const football = {
     ];
   },
   ratingBreakdown(p) {
-    const r = p.rating, d = r.detail, w = r.weights || {};
+    const r = p.rating, d = r.detail || {}, w = r.weights || {};
+    const L = r.legend;
+    const legendInputs = L && {
+      group: 'Legend (all-time career)', items: [
+        ['Major individual awards (weighted)', `${L.awards} (${L.pct.awards}th pct)`],
+        ['Club goals per game', `${p.stats.alltime?.gpg ?? '—'} (${L.pct.gpg}th pct)`],
+        ['Total goals, club + country', `${n((p.stats.alltime?.goals || 0) + (p.stats.alltime?.intlGoals || 0))} (${L.pct.goals}th pct)`],
+        ['Caps', `${n(p.stats.alltime?.caps)} (${L.pct.caps}th pct)`], ['Club appearances', `${n(p.stats.alltime?.apps)} (${L.pct.apps}th pct)`],
+        ['Wikipedia editions with an article on him', `${n(L.sitelinks)} (${L.pct.fame}th pct)`],
+      ], formula: `Legend score = ${Object.entries(L.weights).map(([k, x]) => `${x} x ${({ gpg: 'goals/game', goals: 'goals', awards: 'awards', caps: 'caps', apps: 'appearances', fame: 'global standing' })[k]}`).join(' + ')}; ranked among the legends of his position -> OVR 84-99`,
+    };
+    if (L && !r.mix) {
+      return {
+        components: Object.entries(L.weights).map(([k, x]) => ({ label: ({ gpg: 'Goals per game', goals: 'Goals (volume)', awards: 'Major awards', caps: 'Caps', apps: 'Club appearances', fame: 'Global standing (Wikipedia editions)' })[k], value: L.pct[k], weight: x })),
+        composite: L.composite, rolePct: r.rolePct, inputs: [legendInputs],
+        note: 'An all-time great from before the 2012+ match data. Every number is from Wikidata (CC0): club and international appearances and goals, ' +
+          "and major individual awards (Ballon d'Or 5, FIFA World Player 4, World Cup Golden Ball 3, UEFA Player of the Year 2.5, Golden Shoe 2 ...). " +
+          'Global standing = how many Wikipedia language editions have an article on him. Legends are rated 84-99: the selection of who is a legend is the only hand-made part.',
+      };
+    }
+    if (r.mix) {
+      const mixLabels = { career: 'Career (2012+ match data)', peak: `Peak - best 3 seasons${d.peakSeasons ? ` (${d.peakSeasons})` : ''}`, value: 'Market value (peak, era-adjusted)', pedigree: 'Pedigree - Champions League + caps' };
+      const labelsC = { attacking: 'Attacking', creativity: 'Creativity', defending: p.role === 'GK' ? 'Goalkeeping (team defence)' : 'Defending (team defence)', winning: 'Winning', experience: 'Experience' };
+      return {
+        components: Object.entries(r.mix).map(([k, x]) => ({ label: mixLabels[k], value: r[k], weight: x })),
+        composite: r.composite, rolePct: r.rolePct,
+        inputs: [
+          { group: 'Career score', items: [...Object.entries(w).filter(([, x]) => x > 0).map(([k, x]) => [`${labelsC[k]} (x ${x})`, r[k]]),
+            ['Goals / assists per 90 (league-weighted)', `${d.g90} / ${d.a90}`], ['Team clean sheets in his starts', `${d.csRate}%`], ['Points per game', d.ppg]],
+            formula: 'Attacking / creativity = 0.65 x per-90 pct + 0.35 x career total pct; defending = clean sheets + goals conceded in his starts' },
+          { group: 'Peak, value, pedigree', items: [
+            ['Peak window goals / assists per 90', d.peakG90 != null ? `${d.peakG90} / ${d.peakA90}` : '—'],
+            ['Peak market value', d.valuePeak ? `${money(d.valuePeak)} in ${d.valueYear}` : '—'],
+            ['vs the 100th most valuable player that year', d.valueRel != null ? `${d.valueRel}x` : '—'],
+            ['Champions League minutes / caps', `${n(d.clMin)} / ${n(d.caps)}`],
+          ], formula: 'Each part is a percentile among players in his position' },
+          ...(legendInputs ? [legendInputs] : []),
+        ],
+        note: 'Every stat is weighted by competition strength (Premier League 1.0, Champions League 1.12, Saudi Pro League 0.68 ...) and small samples are shrunk ' +
+          'towards the position average. The peak window rewards a player\'s prime; market value (each valuation divided by the 100th-highest valuation of that ' +
+          'year, so 2014 and 2025 prices compare) is the football world\'s own judgement and covers what stats cannot see, especially for defenders and keepers. ' +
+          `OVR = 67 + 12 x SDs above the position average (a bell curve, so 90+ is rare).${r.ovrFrom === 'legend' ? ' This OVR comes from his all-time legend rating, which is higher than his 2012+ rating.' : ''}`,
+      };
+    }
     const labels = { attacking: 'Attacking', creativity: 'Creativity', defending: p.role === 'GK' ? 'Goalkeeping (team defence)' : 'Defending (team defence)', winning: 'Winning', experience: 'Experience' };
     return {
       components: Object.entries(w).filter(([, x]) => x > 0).map(([k, x]) => ({ label: labels[k], value: r[k], weight: x })),

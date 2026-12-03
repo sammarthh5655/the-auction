@@ -1057,5 +1057,1140 @@
   "number": 10,
   "pose": "dribble",
   "hand": "right"
+ },
+ "Lev Yashin": {
+  "skin": "light",
+  "hair": "slick-back",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 1,
+  "pose": "keeper-dive"
+ },
+ "Gordon Banks": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 1,
+  "pose": "keeper-dive"
+ },
+ "Dino Zoff": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 1,
+  "pose": "keeper-catch"
+ },
+ "Sepp Maier": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 1,
+  "pose": "keeper-dive"
+ },
+ "Peter Shilton": {
+  "skin": "light",
+  "hair": "curly",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 1,
+  "pose": "keeper-catch"
+ },
+ "Pat Jennings": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 1,
+  "pose": "keeper-catch"
+ },
+ "Ricardo Zamora": {
+  "skin": "light",
+  "hair": "slick-back",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 1,
+  "pose": "keeper-dive"
+ },
+ "Rinat Dasayev": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "mustache",
+  "number": 1,
+  "pose": "keeper-dive"
+ },
+ "Walter Zenga": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 1,
+  "pose": "keeper-dive"
+ },
+ "Michel Preud'homme": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 1,
+  "pose": "keeper-dive"
+ },
+ "José Luis Chilavert": {
+  "skin": "tan",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 1,
+  "pose": "free-kick"
+ },
+ "Cláudio Taffarel": {
+  "skin": "tan",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 1,
+  "pose": "keeper-dive"
+ },
+ "Peter Schmeichel": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "blonde",
+  "beard": "none",
+  "number": 1,
+  "pose": "keeper-catch"
+ },
+ "Oliver Kahn": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "blonde",
+  "beard": "none",
+  "number": 1,
+  "pose": "keeper-dive"
+ },
+ "Edwin van der Sar": {
+  "skin": "light",
+  "hair": "receding",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 1,
+  "pose": "keeper-catch"
+ },
+ "Iker Casillas": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "stubble",
+  "number": 1,
+  "pose": "keeper-dive"
+ },
+ "Petr Cech": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 1,
+  "pose": "keeper-catch"
+ },
+ "Franz Beckenbauer": {
+  "skin": "light",
+  "hair": "side-part",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 5,
+  "pose": "arms-crossed"
+ },
+ "Paolo Maldini": {
+  "skin": "light",
+  "hair": "long",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 3,
+  "pose": "tackle"
+ },
+ "Franco Baresi": {
+  "skin": "light",
+  "hair": "receding",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 6,
+  "pose": "tackle"
+ },
+ "Bobby Moore": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "blonde",
+  "beard": "none",
+  "number": 6,
+  "pose": "arms-crossed"
+ },
+ "Carlos Alberto Torres": {
+  "skin": "brown",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 4,
+  "pose": "shoot"
+ },
+ "Nílton Santos": {
+  "skin": "tan",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 6,
+  "pose": "tackle"
+ },
+ "Djalma Santos": {
+  "skin": "deep",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 2,
+  "pose": "tackle"
+ },
+ "Giacinto Facchetti": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 3,
+  "pose": "header"
+ },
+ "Gaetano Scirea": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 6,
+  "pose": "tackle"
+ },
+ "Daniel Passarella": {
+  "skin": "tan",
+  "hair": "long",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 6,
+  "pose": "header"
+ },
+ "Elías Figueroa": {
+  "skin": "tan",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 2,
+  "pose": "header"
+ },
+ "Ruud Krol": {
+  "skin": "light",
+  "hair": "long",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 5,
+  "pose": "tackle"
+ },
+ "Paul Breitner": {
+  "skin": "light",
+  "hair": "afro",
+  "hairColor": "darkbrown",
+  "beard": "full",
+  "number": 3,
+  "pose": "shoot"
+ },
+ "Berti Vogts": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "blonde",
+  "beard": "none",
+  "number": 2,
+  "pose": "tackle"
+ },
+ "Andreas Brehme": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "blonde",
+  "beard": "none",
+  "number": 3,
+  "pose": "free-kick"
+ },
+ "Ronald Koeman": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "blonde",
+  "beard": "none",
+  "number": 4,
+  "pose": "free-kick"
+ },
+ "Matthias Sammer": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "ginger",
+  "beard": "none",
+  "number": 6,
+  "pose": "tackle"
+ },
+ "Laurent Blanc": {
+  "skin": "light",
+  "hair": "receding",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 5,
+  "pose": "header"
+ },
+ "Marcel Desailly": {
+  "skin": "deep",
+  "hair": "bald",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 8,
+  "pose": "arms-crossed"
+ },
+ "Lilian Thuram": {
+  "skin": "deep",
+  "hair": "buzz",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 15,
+  "pose": "tackle"
+ },
+ "Fernando Hierro": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 4,
+  "pose": "header"
+ },
+ "Jaap Stam": {
+  "skin": "light",
+  "hair": "bald",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 6,
+  "pose": "tackle"
+ },
+ "Cafu": {
+  "skin": "deep",
+  "hair": "buzz",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 2,
+  "pose": "arms-wide"
+ },
+ "Roberto Carlos": {
+  "skin": "brown",
+  "hair": "bald",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 3,
+  "pose": "free-kick"
+ },
+ "Fabio Cannavaro": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 5,
+  "pose": "tackle"
+ },
+ "Alessandro Nesta": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "stubble",
+  "number": 13,
+  "pose": "tackle"
+ },
+ "Javier Zanetti": {
+  "skin": "light",
+  "hair": "slick-back",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 4,
+  "pose": "arms-crossed"
+ },
+ "Rio Ferdinand": {
+  "skin": "brown",
+  "hair": "buzz",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 5,
+  "pose": "tackle"
+ },
+ "John Terry": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 26,
+  "pose": "header"
+ },
+ "Carles Puyol": {
+  "skin": "light",
+  "hair": "long",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 5,
+  "pose": "header"
+ },
+ "Nemanja Vidic": {
+  "skin": "light",
+  "hair": "buzz",
+  "hairColor": "darkbrown",
+  "beard": "stubble",
+  "number": 15,
+  "pose": "header"
+ },
+ "Ashley Cole": {
+  "skin": "brown",
+  "hair": "buzz",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 3,
+  "pose": "tackle"
+ },
+ "Dani Alves": {
+  "skin": "brown",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 2,
+  "pose": "arms-wide"
+ },
+ "Diego Maradona": {
+  "skin": "tan",
+  "hair": "curly",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 10,
+  "pose": "dribble",
+  "build": "stocky"
+ },
+ "Zinedine Zidane": {
+  "skin": "light",
+  "hair": "receding",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 10,
+  "pose": "pass"
+ },
+ "Michel Platini": {
+  "skin": "light",
+  "hair": "curly",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 10,
+  "pose": "free-kick"
+ },
+ "Zico": {
+  "skin": "tan",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 10,
+  "pose": "free-kick"
+ },
+ "Sócrates": {
+  "skin": "tan",
+  "hair": "curly",
+  "hairColor": "black",
+  "beard": "full",
+  "number": 8,
+  "pose": "pass",
+  "headgear": "headband"
+ },
+ "Didi": {
+  "skin": "deep",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 8,
+  "pose": "free-kick"
+ },
+ "Gérson": {
+  "skin": "brown",
+  "hair": "receding",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 8,
+  "pose": "pass"
+ },
+ "Roberto Rivellino": {
+  "skin": "tan",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "mustache",
+  "number": 11,
+  "pose": "free-kick"
+ },
+ "Bobby Charlton": {
+  "skin": "light",
+  "hair": "receding",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 9,
+  "pose": "shoot"
+ },
+ "Johan Neeskens": {
+  "skin": "light",
+  "hair": "long",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 13,
+  "pose": "shoot"
+ },
+ "Günter Netzer": {
+  "skin": "light",
+  "hair": "long",
+  "hairColor": "blonde",
+  "beard": "none",
+  "number": 10,
+  "pose": "pass"
+ },
+ "Lothar Matthäus": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 10,
+  "pose": "shoot"
+ },
+ "Gianni Rivera": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 10,
+  "pose": "pass"
+ },
+ "Sandro Mazzola": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "mustache",
+  "number": 10,
+  "pose": "shoot"
+ },
+ "Josef Masopust": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 6,
+  "pose": "pass"
+ },
+ "Luis Suárez Miramontes": {
+  "skin": "light",
+  "hair": "slick-back",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 10,
+  "pose": "pass"
+ },
+ "Frank Rijkaard": {
+  "skin": "brown",
+  "hair": "dreadlocks",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 8,
+  "pose": "tackle"
+ },
+ "Michael Laudrup": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 10,
+  "pose": "dribble"
+ },
+ "Enzo Francescoli": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 10,
+  "pose": "dribble"
+ },
+ "Gheorghe Hagi": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 10,
+  "pose": "free-kick"
+ },
+ "Fernando Redondo": {
+  "skin": "light",
+  "hair": "long",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 5,
+  "pose": "pass"
+ },
+ "Pep Guardiola": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 4,
+  "pose": "pass"
+ },
+ "Rui Costa": {
+  "skin": "light",
+  "hair": "long",
+  "hairColor": "black",
+  "beard": "stubble",
+  "number": 10,
+  "pose": "pass"
+ },
+ "Pavel Nedved": {
+  "skin": "light",
+  "hair": "long",
+  "hairColor": "blonde",
+  "beard": "none",
+  "number": 11,
+  "pose": "shoot"
+ },
+ "Edgar Davids": {
+  "skin": "brown",
+  "hair": "dreadlocks",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 26,
+  "pose": "tackle",
+  "accessories": [
+   "sunglasses"
+  ]
+ },
+ "Clarence Seedorf": {
+  "skin": "brown",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 10,
+  "pose": "pass"
+ },
+ "Patrick Vieira": {
+  "skin": "deep",
+  "hair": "buzz",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 4,
+  "pose": "tackle"
+ },
+ "Claude Makélélé": {
+  "skin": "deep",
+  "hair": "bald",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 4,
+  "pose": "tackle"
+ },
+ "Roy Keane": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "stubble",
+  "number": 16,
+  "pose": "tackle"
+ },
+ "Paul Scholes": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "ginger",
+  "beard": "none",
+  "number": 18,
+  "pose": "shoot"
+ },
+ "David Beckham": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "blonde",
+  "beard": "stubble",
+  "number": 7,
+  "pose": "free-kick"
+ },
+ "Ryan Giggs": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 11,
+  "pose": "dribble"
+ },
+ "Juan Román Riquelme": {
+  "skin": "tan",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 10,
+  "pose": "pass"
+ },
+ "Michael Ballack": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 13,
+  "pose": "shoot"
+ },
+ "Frank Lampard": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 8,
+  "pose": "shoot"
+ },
+ "Andrea Pirlo": {
+  "skin": "light",
+  "hair": "long",
+  "hairColor": "darkbrown",
+  "beard": "full",
+  "number": 21,
+  "pose": "free-kick"
+ },
+ "Xavi": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "stubble",
+  "number": 6,
+  "pose": "pass"
+ },
+ "Kaká": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 22,
+  "pose": "dribble"
+ },
+ "Ronaldinho": {
+  "skin": "brown",
+  "hair": "long",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 10,
+  "pose": "dribble"
+ },
+ "Pelé": {
+  "skin": "deep",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 10,
+  "pose": "bicycle-kick"
+ },
+ "Johan Cruyff": {
+  "skin": "light",
+  "hair": "long",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 14,
+  "pose": "dribble"
+ },
+ "Alfredo Di Stéfano": {
+  "skin": "light",
+  "hair": "receding",
+  "hairColor": "blonde",
+  "beard": "none",
+  "number": 9,
+  "pose": "shoot"
+ },
+ "Ferenc Puskás": {
+  "skin": "light",
+  "hair": "slick-back",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 10,
+  "pose": "shoot",
+  "build": "stocky"
+ },
+ "Eusébio": {
+  "skin": "deep",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 10,
+  "pose": "shoot"
+ },
+ "Garrincha": {
+  "skin": "brown",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 7,
+  "pose": "dribble"
+ },
+ "Gerd Müller": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 13,
+  "pose": "shoot",
+  "build": "stocky"
+ },
+ "Stanley Matthews": {
+  "skin": "light",
+  "hair": "receding",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 7,
+  "pose": "dribble"
+ },
+ "George Best": {
+  "skin": "light",
+  "hair": "long",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 7,
+  "pose": "dribble"
+ },
+ "Denis Law": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "blonde",
+  "beard": "none",
+  "number": 10,
+  "pose": "bicycle-kick"
+ },
+ "Raymond Kopa": {
+  "skin": "light",
+  "hair": "slick-back",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 10,
+  "pose": "dribble"
+ },
+ "Just Fontaine": {
+  "skin": "light",
+  "hair": "slick-back",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 17,
+  "pose": "shoot"
+ },
+ "Sándor Kocsis": {
+  "skin": "light",
+  "hair": "slick-back",
+  "hairColor": "blonde",
+  "beard": "none",
+  "number": 8,
+  "pose": "header"
+ },
+ "Omar Sívori": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 10,
+  "pose": "dribble"
+ },
+ "Uwe Seeler": {
+  "skin": "light",
+  "hair": "receding",
+  "hairColor": "blonde",
+  "beard": "none",
+  "number": 9,
+  "pose": "header"
+ },
+ "Jairzinho": {
+  "skin": "deep",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 7,
+  "pose": "shoot"
+ },
+ "Tostão": {
+  "skin": "tan",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 9,
+  "pose": "shoot"
+ },
+ "Florian Albert": {
+  "skin": "light",
+  "hair": "slick-back",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 9,
+  "pose": "shoot"
+ },
+ "Kevin Keegan": {
+  "skin": "light",
+  "hair": "curly",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 7,
+  "pose": "header"
+ },
+ "Oleg Blokhin": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 11,
+  "pose": "shoot"
+ },
+ "Karl-Heinz Rummenigge": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "blonde",
+  "beard": "none",
+  "number": 11,
+  "pose": "shoot"
+ },
+ "Kenny Dalglish": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 7,
+  "pose": "shoot"
+ },
+ "Mario Kempes": {
+  "skin": "light",
+  "hair": "long",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 10,
+  "pose": "shoot"
+ },
+ "Paolo Rossi": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 20,
+  "pose": "shoot"
+ },
+ "Hugo Sánchez": {
+  "skin": "tan",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "mustache",
+  "number": 9,
+  "pose": "bicycle-kick"
+ },
+ "Igor Belanov": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 8,
+  "pose": "shoot"
+ },
+ "Ian Rush": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "mustache",
+  "number": 9,
+  "pose": "shoot"
+ },
+ "Gary Lineker": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 10,
+  "pose": "shoot"
+ },
+ "Marco van Basten": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "blonde",
+  "beard": "none",
+  "number": 9,
+  "pose": "bicycle-kick"
+ },
+ "Romário": {
+  "skin": "brown",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 11,
+  "pose": "shoot"
+ },
+ "Jürgen Klinsmann": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "blonde",
+  "beard": "none",
+  "number": 18,
+  "pose": "knee-slide"
+ },
+ "Jean-Pierre Papin": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 9,
+  "pose": "bicycle-kick"
+ },
+ "Hristo Stoichkov": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 8,
+  "pose": "shoot"
+ },
+ "George Weah": {
+  "skin": "deep",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 9,
+  "pose": "dribble"
+ },
+ "Roberto Baggio": {
+  "skin": "light",
+  "hair": "man-bun",
+  "hairColor": "darkbrown",
+  "beard": "stubble",
+  "number": 10,
+  "pose": "free-kick"
+ },
+ "Gabriel Batistuta": {
+  "skin": "light",
+  "hair": "long",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 9,
+  "pose": "shoot"
+ },
+ "Davor Suker": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 9,
+  "pose": "shoot"
+ },
+ "Dennis Bergkamp": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 10,
+  "pose": "shoot"
+ },
+ "Alan Shearer": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 9,
+  "pose": "arms-wide"
+ },
+ "Ronaldo": {
+  "skin": "brown",
+  "hair": "buzz",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 9,
+  "pose": "dribble"
+ },
+ "Rivaldo": {
+  "skin": "brown",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 10,
+  "pose": "bicycle-kick"
+ },
+ "Luís Figo": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "stubble",
+  "number": 7,
+  "pose": "dribble"
+ },
+ "Alessandro Del Piero": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 10,
+  "pose": "free-kick"
+ },
+ "Francesco Totti": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "brown",
+  "beard": "stubble",
+  "number": 10,
+  "pose": "shoot"
+ },
+ "Raúl": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 7,
+  "pose": "shoot"
+ },
+ "Thierry Henry": {
+  "skin": "deep",
+  "hair": "bald",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 14,
+  "pose": "shoot"
+ },
+ "Andriy Shevchenko": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "brown",
+  "beard": "none",
+  "number": 7,
+  "pose": "shoot"
+ },
+ "Ruud van Nistelrooy": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 10,
+  "pose": "shoot"
+ },
+ "Michael Owen": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 10,
+  "pose": "shoot"
+ },
+ "Samuel Eto'o": {
+  "skin": "deep",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "none",
+  "number": 9,
+  "pose": "shoot"
+ },
+ "Didier Drogba": {
+  "skin": "deep",
+  "hair": "short",
+  "hairColor": "black",
+  "beard": "short",
+  "number": 11,
+  "pose": "shoot"
+ },
+ "Miroslav Klose": {
+  "skin": "light",
+  "hair": "short",
+  "hairColor": "darkbrown",
+  "beard": "none",
+  "number": 11,
+  "pose": "header"
  }
 }
